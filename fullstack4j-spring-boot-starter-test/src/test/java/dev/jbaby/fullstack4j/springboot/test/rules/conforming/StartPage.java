@@ -13,11 +13,12 @@
  */
 package dev.jbaby.fullstack4j.springboot.test.rules.conforming;
 
-import dev.jbaby.fullstack4j.springboot.test.rules.conforming.billing.InvoicesPage;
-import dev.jbaby.fullstack4j.springboot.test.rules.conforming.ordering.OrdersPage;
+import dev.jbaby.fullstack4j.springboot.test.rules.conforming.billing.boundary.InvoicesPage;
+import dev.jbaby.fullstack4j.springboot.test.rules.conforming.ordering.boundary.OrdersPage;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 
+// the root package assembles the application and may use every component's boundary
 public class StartPage extends WebPage {
 
 	public StartPage() {

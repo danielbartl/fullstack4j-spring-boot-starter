@@ -15,10 +15,6 @@ package dev.jbaby.fullstack4j.springboot.test.rules.conforming;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-/**
- * Follows every fullstack4j rule: two slices, a page each, an event between them and an interface
- * for a direct call.
- */
 @SpringBootApplication
 public class ShopApplication {
 }

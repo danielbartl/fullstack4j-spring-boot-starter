@@ -3,87 +3,144 @@
 **[Project page](https://danielbartl.github.io/fullstack4j-spring-boot-starter/)**
 
 One dependency for a [fullstack4j](https://fullstack4j.dev) application: **Apache Wicket** with the
-[Wicket Spring Boot Starter](https://github.com/danielbartl/wicket-spring-boot-starter),
-[**Wicket Oat**](https://github.com/danielbartl/wicket-oat), **Spring Modulith** and **MongoDB**, at
-versions that work together on **Spring Boot 4.1**. A test starter next to it brings `@WicketTest`
+[Wicket Spring Boot Starter](https://github.com/danielbartl/wicket-spring-boot-starter) and **Spring Modulith**,
+at versions that work together on **Spring Boot 4.2**. Persistence and UI components are add-ons you pick:
+**MongoDB** or **JPA**, [**Wicket Oat**](https://github.com/danielbartl/wicket-oat) or
+[**Shadwick**](https://shadwick.dev), at versions fullstack4j pins. A test starter next to it brings `@WicketTest`
 with [wicket-testkit](https://github.com/danielbartl/wicket-testkit), Spring Modulith's test support,
-Testcontainers, a MongoDB that Spring Modulith can actually run on, and
-the rules that keep a fullstack4j application in shape as it grows.
+Testcontainers, a MongoDB or PostgreSQL that Spring Modulith can actually run on, and the rules that keep a
+fullstack4j application in shape as it grows.
 
 ---
 
 ## Motivation
 
-A fullstack4j application builds every feature as one Spring Modulith module holding its Wicket pages,
-its use cases, its MongoDB documents and its events. Putting that stack together by hand takes about a
-dozen dependencies, two `dependencyManagement` entries and two settings, and two of those steps fail
-in ways that are hard to trace back:
+A fullstack4j application builds every feature as one **business component**: a Spring Modulith module in Adam
+Bien's [boundary-control-entity](https://airails.dev) shape, holding its Wicket pages, its logic, its persistent
+types and its events. Putting that stack together by hand takes about a dozen dependencies, a few
+`dependencyManagement` entries and some settings, and several of those steps fail in ways that are hard to trace
+back:
 
-- **Wicket Oat can bring an older Wicket.** Without an override, `wicket-extensions` resolves to the
-  version Oat was built with, which is older than `wicket-core` whenever Wicket moves on first: a mix
-  of Wicket versions that nobody has tested together.
-- **Spring Modulith needs more from MongoDB than Spring Boot's defaults give.** Its event publication
-  registry stores UUIDs, which the MongoDB driver refuses to encode until a UUID representation is set.
-  And it runs every `@ApplicationModuleListener` in a transaction, which MongoDB only supports on a
-  replica set: a single node, which is what a plain Testcontainers MongoDB is, fails the first event.
+- **Add-ons can bring an older Wicket.** Wicket Oat and Shadwick are built against a Wicket release of their own.
+  Without an override, `wicket-extensions` and friends resolve to whichever version Maven meets first: a mix of
+  Wicket versions that nobody has tested together.
+- **Spring Modulith needs more from MongoDB than Spring Boot's defaults give.** Its event publication registry
+  stores UUIDs, which the MongoDB driver refuses to encode until a UUID representation is set. And it runs every
+  `@ApplicationModuleListener` in a transaction, which MongoDB only supports on a replica set: a single node, which
+  is what a plain Testcontainers MongoDB is, fails the first event.
+- **The root package is a module, too.** Spring Modulith checks it, so a Wicket application that mounts every page
+  itself has to see every component's pages, which then can't stay hidden.
 
-These starters settle all of that once. They hold little of their own: one default property, one test
-configuration, and the architecture rules every fullstack4j application follows. Everything past that
-point is ordinary Wicket, Spring Modulith and Spring Data MongoDB.
+These starters settle all of that once. They hold little of their own: a BOM, one default property, a way for each
+component to mount its own pages, two test configurations, and the architecture rules every fullstack4j
+application follows. Everything past that point is ordinary Wicket, Spring Modulith and Spring Data.
 
-The [Wicket Spring Boot Starter](https://github.com/danielbartl/wicket-spring-boot-starter) stays
-what it is: the smallest thing that runs Wicket on Spring Boot, for any application. This starter is
-the opinionated bundle on top of it, for the fullstack4j stack in particular.
+The [Wicket Spring Boot Starter](https://github.com/danielbartl/wicket-spring-boot-starter) stays what it is: the
+smallest thing that runs Wicket on Spring Boot, for any application, Spring Security included. This starter is the
+opinionated bundle on top of it, for the fullstack4j stack in particular.
 
 ---
 
 ## Dependency Configuration
 
-Add the starter, and the test starter in test scope, at the same version (check
-[Maven Central](https://central.sonatype.com/artifact/dev.jbaby/fullstack4j-spring-boot-starter) for
-the latest release):
+Import the BOM, then add the starter, and the test starter in test scope, without a version (check
+[Maven Central](https://central.sonatype.com/artifact/dev.jbaby/fullstack4j-spring-boot-starter) for the latest
+release):
 
 ```xml
-<dependency>
-    <groupId>dev.jbaby</groupId>
-    <artifactId>fullstack4j-spring-boot-starter</artifactId>
-    <version>0.7.0</version>
-</dependency>
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>dev.jbaby</groupId>
+            <artifactId>fullstack4j-dependencies</artifactId>
+            <version>0.8.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 
-<dependency>
-    <groupId>dev.jbaby</groupId>
-    <artifactId>fullstack4j-spring-boot-starter-test</artifactId>
-    <version>0.7.0</version>
-    <scope>test</scope>
-</dependency>
+<dependencies>
+    <dependency>
+        <groupId>dev.jbaby</groupId>
+        <artifactId>fullstack4j-spring-boot-starter</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>dev.jbaby</groupId>
+        <artifactId>fullstack4j-spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
 ```
 
-That is the whole build. No `spring-modulith-bom` import, no `spring-modulith.version` property, and
-no Wicket entry in `dependencyManagement`.
+Then add one persistence add-on and, if you like, one UI add-on, also without versions. The BOM pins Spring
+Modulith, every Wicket module, the Wicket Spring Boot Starter, wicket-testkit, Taikai, Wicket Oat and Shadwick;
+Spring Boot's parent pins the rest.
+
+### Add-ons
+
+| Add-on | Add to `dependencies` | Add in test scope | Test configuration |
+|---|---|---|---|
+| **MongoDB** | `spring-boot-starter-data-mongodb`, `spring-modulith-starter-mongodb` | `org.testcontainers:testcontainers-mongodb` | [`MongoDbReplicaSetConfiguration`](#databases-in-tests-and-while-developing) |
+| **JPA** | `spring-boot-starter-data-jpa`, `spring-modulith-starter-jpa`, a JDBC driver such as `org.postgresql:postgresql` | `org.testcontainers:testcontainers-postgresql` | [`PostgreSqlConfiguration`](#databases-in-tests-and-while-developing) |
+| **Wicket Oat** | `dev.jbaby:wicket-oat-core` | | |
+| **Shadwick** | `dev.jbaby:shadwick` | | |
+
+The persistence add-on brings Spring Modulith's event publication registry, and with it
+`@ApplicationModuleListener`. For MongoDB, the starter also sets [the UUID default](#the-uuid-default).
+For Shadwick, it lets Spring Boot DevTools reload Shadwick with your pages after a restart.
+
+For batch work, use Spring Batch, whose version Spring Boot manages. JobRunr isn't an add-on yet.
 
 ### What they bring
 
-| Starter | Brings |
+| Artifact | Brings |
 |---|---|
-| `fullstack4j-spring-boot-starter` | `wicket-spring-boot-starter` (Wicket, `@SpringBean`, Spring MVC, embedded Tomcat), `wicket-oat-core`, `spring-boot-starter-data-mongodb`, `spring-modulith-starter-core`, `spring-modulith-starter-mongodb` |
-| `fullstack4j-spring-boot-starter-test` | `wicket-spring-boot-starter-test` (`WicketTester`, `@WicketTest`, [wicket-testkit](https://github.com/danielbartl/wicket-testkit), Spring Boot's test starter), `spring-boot-starter-data-mongodb-test`, `spring-modulith-starter-test` (ArchUnit included), `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-mongodb`, [Taikai](https://github.com/enofex/taikai), [`MongoDbReplicaSetConfiguration`](#mongodb-in-tests-and-while-developing) and [`Fullstack4jRules`](#the-fullstack4j-rules) |
+| `fullstack4j-dependencies` | The versions above, for your `dependencyManagement` |
+| `fullstack4j-spring-boot-starter` | `wicket-spring-boot-starter` (Wicket, `@SpringBean`, Spring MVC, embedded Tomcat, and the fit to Spring Security when you have it), `wicket-core` and `wicket-extensions`, `spring-modulith-starter-core`, and [`WicketMounts`](#each-component-mounts-its-pages) |
+| `fullstack4j-spring-boot-starter-test` | `wicket-spring-boot-starter-test` (`WicketTester`, `@WicketTest`, Spring Boot's test starter), [wicket-testkit](https://github.com/danielbartl/wicket-testkit), `spring-modulith-starter-test` (ArchUnit included), `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, [Taikai](https://github.com/enofex/taikai), [`MongoDbReplicaSetConfiguration`, `PostgreSqlConfiguration`](#databases-in-tests-and-while-developing) and [`Fullstack4jRules`](#the-fullstack4j-rules) |
 
-The test starter brings what start.fullstack4j.dev adds to a project with Wicket, Spring Data MongoDB,
-Testcontainers and Spring Modulith selected, plus Taikai for the fullstack4j rules.
+### Spring Security
+
+Add `spring-boot-starter-security` and configure it as usual: the Wicket Spring Boot Starter exempts Wicket's own
+calls from CSRF, isolates resources and hands a refused page back to Spring Security. In page tests, wrap the
+tester with `WicketTestkit.of(tester).sameOrigin()`, so that forms pass Wicket's resource isolation.
 
 ### One Wicket version
 
-The starter declares `wicket-core` and `wicket-extensions` itself, although the Wicket starter and
-Wicket Oat already bring them. Maven picks the declaration nearest to your project, so every Wicket
-artifact resolves to the Wicket version of the Wicket starter rather than to the one Oat was built
-with, which can be older. If you add another Wicket module yourself (`wicket-devutils`, a WicketStuff library),
-give it that same version; the [Compatibility Matrix](#compatibility-matrix) lists it.
+The BOM manages every Wicket module at the Wicket version of the Wicket Spring Boot Starter, so Wicket Oat,
+Shadwick or a WicketStuff library can't pull in another one. The [Compatibility Matrix](#compatibility-matrix)
+lists it.
+
+---
+
+## Each Component Mounts Its Pages
+
+*Since 0.8.0.* A component's boundary contributes its mounts as a `WicketMounts` bean, and the starter calls every
+one once Wicket has initialised the application:
+
+```java
+@Component
+class OrderMounts implements WicketMounts {
+
+    @Override
+    public void mount(WebApplication application) {
+        application.mountPage("/orders", OrdersPage.class);
+        application.mountPage("/orders/${id}", OrderPage.class);
+    }
+}
+```
+
+Your `WebApplication` then mounts nothing itself, and its package depends on no component's pages, which stay
+hidden from the rest of the application. The home page is the one page it still names: expose that one with a
+type-level `@NamedInterface`. Beans that carry `@Order` are called in that order.
 
 ---
 
 ## The UUID Default
 
-The starter sets
+With the MongoDB add-on, the starter sets
 
 ```properties
 spring.mongodb.representation.uuid=standard
@@ -96,10 +153,11 @@ uuidRepresentation has not been specified, so the UUID cannot be encoded".
 
 ---
 
-## MongoDB in Tests and While Developing
+## Databases in Tests and While Developing
 
-`MongoDbReplicaSetConfiguration` starts `mongo:8.0` in Docker as a replica set and connects the
-application to it through `@ServiceConnection`. Import it into tests:
+`MongoDbReplicaSetConfiguration` starts `mongo:8.0` in Docker as a replica set, and `PostgreSqlConfiguration`
+(*since 0.8.0*) starts `postgres:18`. Each connects the application through `@ServiceConnection`, and each needs its
+Testcontainers module in test scope (see [Add-ons](#add-ons)). Import the one for your add-on into tests:
 
 ```java
 @WicketTest
@@ -127,7 +185,9 @@ public class TestShopApplication {
 ```
 
 Docker has to be running. Spring caches test contexts, so all tests sharing a context share one
-container.
+container. With JPA, replace `MongoDbReplicaSetConfiguration` with `PostgreSqlConfiguration`; the schema is yours,
+created by Flyway or Liquibase as in production. `fullstack4j.test.postgresql.image` (or
+`FULLSTACK4J_TEST_POSTGRESQL_IMAGE`) runs another PostgreSQL image.
 
 ### Another MongoDB image
 
@@ -164,31 +224,42 @@ decides, so `uname -r` there tells you. Docker Desktop brings its own kernel.
 Don't switch to MongoDB 9.0 or 8.2 for this: they use the same allocator without the check, so
 they start, but can crash later.
 
-### Moving a generated project over
+### Moving from 0.7
 
-A project from [start.fullstack4j.dev](https://start.fullstack4j.dev) with `wicket`, `data-mongodb`,
-`testcontainers` and `modulith` selected moves over in three steps:
+0.8.0 makes MongoDB and Wicket Oat add-ons, moves to Wicket 11 (Java 21) and Spring Boot 4.2, and replaces slices
+with business components:
 
-1. Replace all its dependencies with the two above, and remove the `spring-modulith-bom` import and the
-   `spring-modulith.version` property.
-2. Delete the generated `TestcontainersConfiguration`: it starts a single MongoDB node, on which
-   Spring Modulith's listeners fail.
-3. Import `MongoDbReplicaSetConfiguration` wherever `TestcontainersConfiguration` was imported, in
-   `TestShopApplication` and in the generated test.
+1. Import `fullstack4j-dependencies` and drop the starters' versions.
+2. Add the MongoDB and Wicket Oat add-ons from the table above; `testcontainers-mongodb` goes in test scope.
+3. Move each slice's `internal` classes into `boundary`, `control` and `entity` (see
+   [the rules](#the-fullstack4j-rules)), give each component's pages a `WicketMounts` bean, and expose what other
+   components call with `@NamedInterface`. The [fullstack4j skill](https://github.com/danielbartl/fullstack4j-skill)
+   walks through it.
+4. Wicket Oat 0.8 replaced its light and dark `OatTheme` with `OatMode`.
 
 ---
 
 ## The fullstack4j Rules
 
-*Since 0.3.0.* Spring Modulith's `ApplicationModules.verify()` keeps slices out of each other's
-`internal` packages and free of cycles. `Fullstack4jRules` checks what it leaves alone, with
-[Taikai](https://github.com/enofex/taikai) and ArchUnit. Run both:
+*Since 0.3.0; business components since 0.8.0.* A fullstack4j application is built from business components (BCs)
+in Adam Bien's boundary-control-entity pattern, as [airails' `bce` skill](https://airails.dev) states it, on Spring
+Modulith. A BC is a direct subpackage of the application's package and a Spring Modulith module:
+
+| Package | Holds |
+|---|---|
+| `<bc>` | Only `package-info.java`: the spec, and `@ApplicationModule` |
+| `<bc>.boundary` | Where the outside reaches the component: pages, endpoints, listeners, schedules, the `WicketMounts` bean, and a facade with the transactions and the authorization |
+| `<bc>.control` | The logic, without transactions; what other components call, exposed with `@NamedInterface` |
+| `<bc>.entity` | Documents, JPA entities and repositories, with their behaviour, and the records and events other components see |
+
+Spring Modulith's `ApplicationModules.verify()` keeps BCs free of cycles and to what each exposes.
+`Fullstack4jRules` checks the BCE shape, with [Taikai](https://github.com/enofex/taikai) and ArchUnit. Run both:
 
 ```java
 class ArchitectureTests {
 
     @Test
-    void slicesStayOutOfEachOthersInternals() {
+    void componentsUseOnlyWhatOthersExpose() {
         ApplicationModules.of(ShopApplication.class).verify();
     }
 
@@ -201,29 +272,35 @@ class ArchitectureTests {
 }
 ```
 
-A slice is a direct subpackage of the application's package, as in Spring Modulith:
-
 | Rule | Why |
 |---|---|
-| A slice is named after a business capability, as one lowercase word, and below it there is only `<slice>.internal` | `ordering` and `billing`, not `web` or `shared`: one slice is one feature, from page to database |
-| A slice's base package holds only Wicket components, interfaces, records and enums | It is the slice's public API. Facades, documents and repositories go in `internal` |
-| MongoDB documents live in `<slice>.internal` | Documents never leave their slice; other slices get records and events |
-| Wicket components and a slice's base package use no repositories, no Spring Data and no MongoDB driver | Data goes through the slice's facade |
-| An `@ApplicationModuleListener` listens to a record, never to a document | Events are immutable records |
-| Only the slice that owns an event creates it | A slice that wants another to act calls an interface the other offers |
-| Wicket components hold no documents, and no records that aren't `Serializable` | Wicket serialises components between requests. The rule also finds documents captured by anonymous components |
+| A BC is named after a business capability, as one lowercase word (not `shared`, `util` or `ordermanagement`), and holds only `boundary`, `control` and `entity`; its base package holds only the spec | One BC is one capability, from page to database |
+| Within a BC, dependencies point from boundary to control to entity | The lower layers never know who calls them |
+| Other BCs use a BC's control and entity, never its boundary; an entity uses only entities | The boundary is where the outside reaches a BC. The root package, which assembles the application, may use any BC |
+| `@Transactional`, `@PreAuthorize` and the like, listeners and schedules live in the boundary | A request, an event or a schedule enters there; control and entity run inside its transaction |
+| Documents, JPA entities and repositories live in `entity` | Other BCs get records and events |
+| Wicket components live in a boundary and use no repositories, Spring Data, JPA or MongoDB driver | Data goes through the facade, which holds the transaction |
+| An `@ApplicationModuleListener` listens to a record, never to a document or a JPA entity | Events are immutable records |
+| Only the BC that owns an event creates it | A BC that wants another to act calls its control |
+| Wicket components hold no documents, JPA entities or records that aren't `Serializable` | Wicket serialises components between requests. The rule also finds objects captured by anonymous components |
 | Wicket components carry no Spring annotations such as `@Component`, `@Transactional`, `@Async` or `@EventListener` | Spring never proxies a component, so the annotations do nothing |
-| No class is named `*Service`, `*Impl` or `*Dto` | A facade is named after what it holds (`Orders`), a record after what it is |
+| No class is named `*Service`, `*Impl`, `*Manager`, `*Creator`, `*Control` or `*Dto` | A facade is named after what it holds (`Orders`), a record after what it is |
 | No `@Autowired` fields, and no bean calls its own `@Transactional`, `@Async` or listener methods | Constructor injection; a call to itself bypasses Spring's proxy |
 | No test is `@Disabled` | A switched-off test still names its requirement, so the spec would look tested |
 
-Each violation names the class, the fullstack4j rules also say how to fix it, and `checkAll()` reports
-every violation in one run. Test classes are left out, except from the rule on `@Disabled`. The rules
-pass on a project that has no slices yet, such as a freshly generated one. Leave Taikai's
-`failOnEmpty` off: on such a project, some of Taikai's own rules would fail with it.
+A component whose boundary holds the layout every page extends, and the pieces pages share, is the one exception:
+name it, and other BCs' boundaries may use its boundary.
 
-The builder is an ordinary Taikai builder. Add rules of your own to it, or exclude classes from every
-rule:
+```java
+Fullstack4jRules.builder(ShopApplication.class, "shell")
+```
+
+Each violation names the class, the fullstack4j rules also say how to fix it, and `checkAll()` reports every
+violation in one run. Test classes are left out, except from the rule on `@Disabled`. The rules pass on a project
+that has no components yet, such as a freshly generated one, with or without either persistence add-on. Leave
+Taikai's `failOnEmpty` off: on such a project, some of Taikai's own rules would fail with it.
+
+The builder is an ordinary Taikai builder. Add rules of your own to it, or exclude classes from every rule:
 
 ```java
 Fullstack4jRules.builder(ShopApplication.class)
@@ -233,40 +310,41 @@ Fullstack4jRules.builder(ShopApplication.class)
     .checkAll();
 ```
 
-Taikai brings ArchUnit 1.5.1, and Maven resolves ArchUnit to that version instead of Spring Modulith's
-1.4.2, in your application's runtime classpath too. The integration tests run Spring Modulith on it.
-
 ---
 
 ## Compatibility Matrix
 
-| Starter | Spring Boot | Spring Modulith | Apache Wicket | Wicket Spring Boot Starter | Wicket Oat | Taikai | Java |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`0.7.x`** (Current) | `4.1.x` | `2.1.x` | `10.11.x` | `0.3.x` | `0.6.x` | `2.0.x` | 17 to 25 |
-| `0.6.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.6.x` | `2.0.x` | 17 to 25 |
-| `0.5.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.5.x` | `2.0.x` | 17 to 25 |
-| `0.4.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | `2.0.x` | 17 to 25 |
-| `0.3.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | `2.0.x` | 17 to 25 |
-| `0.2.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | – | 17 to 25 |
-| `0.1.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.3.x` | – | 17 to 25 |
+| Starter | Spring Boot | Spring Modulith | Apache Wicket | Wicket Spring Boot Starter | Wicket Oat | Shadwick | Taikai | Java |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`0.8.x`** (Current) | `4.2.x` | `2.2.x` | `11.1.x` | `0.4.x` | `0.8.x` (add-on) | `0.4.x` (add-on) | `3.1.x` | 21 to 25 |
+| `0.7.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.3.x` | `0.6.x` | – | `2.0.x` | 17 to 25 |
+| `0.6.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.6.x` | – | `2.0.x` | 17 to 25 |
+| `0.5.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.5.x` | – | `2.0.x` | 17 to 25 |
+| `0.4.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | – | `2.0.x` | 17 to 25 |
+| `0.3.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | – | `2.0.x` | 17 to 25 |
+| `0.2.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.4.x` | – | – | 17 to 25 |
+| `0.1.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.3.x` | – | – | 17 to 25 |
 
-Each Spring Modulith line belongs to one Spring Boot line (2.0 to Boot 4.0, 2.1 to Boot 4.1), so each
-starter release supports one Spring Boot line. Java 26 and later are not supported yet: Wicket 10.11
-can't create its `@SpringBean` proxies there. The [Wicket Spring Boot
-Starter](https://github.com/danielbartl/wicket-spring-boot-starter#compatibility-matrix) explains why,
-and this starter moves on when it does.
+Each Spring Modulith line belongs to one Spring Boot line (2.1 to Boot 4.1, 2.2 to Boot 4.2), so each starter
+release supports one Spring Boot line. Wicket 11 needs Java 21. Java 26 and later are not tested yet: Wicket 10.11
+couldn't create its `@SpringBean` proxies there, and the [Wicket Spring Boot
+Starter](https://github.com/danielbartl/wicket-spring-boot-starter#compatibility-matrix) says whether Wicket 11 can.
 
-Compatibility is checked by the integration test under `fullstack4j-spring-boot-starter-test/src/it`:
-a project shaped like one generated by Spring Initializr, inheriting from `spring-boot-starter-parent`
-and depending on nothing but the two starters. It renders a page built from Wicket Oat components with
-`@WicketTest`, sends an event from one Spring Modulith module to another through MongoDB, runs
-`ApplicationModules.verify()` and the fullstack4j rules, and fails the build if two Wicket artifacts
-resolve to different versions. Two smaller projects next to it test the rules themselves: one breaks
-each rule once and has to fail with exactly those violations, and one is a freshly generated project
-that has to pass. To check another Spring Boot 4.1 patch release, run from the root:
+Compatibility is checked by the integration tests under `fullstack4j-spring-boot-starter-test/src/it`: projects
+shaped like ones generated by Spring Initializr, inheriting from `spring-boot-starter-parent`, importing the BOM and
+depending on nothing but the starters and their add-ons.
+
+- `mongodb-and-oat` renders a page of Wicket Oat components with `@WicketTest`, sends an event from one business
+  component to another through MongoDB, and mounts each component's pages.
+- `jpa-and-shadwick` does the same on PostgreSQL with Shadwick.
+- `fresh-project`, a freshly generated project without add-ons, has to start and pass the rules.
+- `rule-violations` breaks each rule once and has to fail with exactly those violations.
+
+All of them run `ApplicationModules.verify()` and the fullstack4j rules, and fail the build if two Wicket artifacts
+resolve to different versions. To check another Spring Boot 4.2 patch release, run from the root:
 
 ```bash
-mvn verify -Dspring-boot.version=4.1.0
+mvn verify -Dspring-boot.version=4.2.0
 ```
 
 ---
@@ -277,7 +355,7 @@ mvn verify -Dspring-boot.version=4.1.0
 log tail, exceptions, HTTP exchanges, startup timing, beans and JVM views, plus a local MCP server
 that lets a coding agent look into the running application. It is not part of the starters, because
 it is a development tool, and Spring Boot's build plugin would package it into your production jar.
-Its database panels are built for JDBC databases and don't cover MongoDB.
+Its database panels are built for JDBC databases: they cover the JPA add-on, not MongoDB.
 
 In a fullstack4j project it fits best in **test scope**: `spring-boot:test-run` starts the
 application from the test classpath, so the console is there while you develop and can never reach
@@ -315,18 +393,18 @@ whenever `spring-boot-devtools` is on the classpath; if you add DevTools, set
   starter can't ship the `compose.yaml` your project would need, Spring Boot's generated one starts a
   single MongoDB node, and `spring-boot-docker-compose` is meant to be an optional, development-only
   dependency of your own.
-- **Spring Boot DevTools**, for the same reason. It works with the Wicket starter out of the box if you
-  add it.
+- **Spring Boot DevTools**, for the same reason. It works with the Wicket starter and with Shadwick out of the
+  box if you add it.
 - **Spec traceability tests.** The [fullstack4j skill](https://github.com/danielbartl/fullstack4j-skill)
-  ships `SpecTraceabilityTests`, which matches the requirements in each slice's spec to their tests.
+  ships `SpecTraceabilityTests`, which matches the requirements in each component's spec to their tests.
   The spec format belongs to the skill, so the test does too.
 
 ---
 
 ## Building and Releasing
 
-`mvn verify` builds both starters, runs their tests and the integration test. Build with JDK 17 to 25,
-with Docker running for the MongoDB tests.
+`mvn verify` builds the BOM and both starters, runs their tests and the integration tests. Build with JDK 21 to
+25, with Docker running for the MongoDB and PostgreSQL tests.
 
 Releases go to Maven Central through the Central Portal, from the Release workflow. Pushing a tag
 releases the version it names, while `main` stays on the next `-SNAPSHOT`:

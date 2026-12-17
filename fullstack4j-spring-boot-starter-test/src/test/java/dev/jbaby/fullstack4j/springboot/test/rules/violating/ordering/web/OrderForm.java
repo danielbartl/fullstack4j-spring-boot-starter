@@ -13,5 +13,6 @@
  */
 package dev.jbaby.fullstack4j.springboot.test.rules.violating.ordering.web;
 
+// a package that is neither boundary, control nor entity
 public record OrderForm(String customer) {
 }

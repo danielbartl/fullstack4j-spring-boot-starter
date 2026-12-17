@@ -13,5 +13,6 @@
  */
 package dev.jbaby.fullstack4j.springboot.test.rules.violating.shared;
 
+// a component named after a technical layer
 public record Money(long cents) {
 }

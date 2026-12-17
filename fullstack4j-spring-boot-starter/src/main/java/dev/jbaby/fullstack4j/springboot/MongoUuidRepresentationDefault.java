@@ -19,10 +19,11 @@ import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.util.ClassUtils;
 
 /**
  * Stores UUIDs in MongoDB in the standard binary representation, unless the application says
- * otherwise.
+ * otherwise. Only with the MongoDB add-on: without the MongoDB driver it adds nothing.
  * <p>
  * Spring Modulith's event publication registry stores a UUID with every event, and the MongoDB
  * driver refuses to encode one while the representation is left unspecified, which is Spring Boot's
@@ -42,6 +43,8 @@ public class MongoUuidRepresentationDefault implements EnvironmentPostProcessor 
 
 	static final String UUID_REPRESENTATION = "spring.mongodb.representation.uuid";
 
+	static final String MONGO_CLIENT = "com.mongodb.client.MongoClient";
+
 	/**
 	 * Creates the post-processor. Spring Boot does that, from {@code META-INF/spring.factories}.
 	 */
@@ -50,6 +53,9 @@ public class MongoUuidRepresentationDefault implements EnvironmentPostProcessor 
 
 	@Override
 	public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+		if (!ClassUtils.isPresent(MONGO_CLIENT, application.getClassLoader())) {
+			return;
+		}
 		environment.getPropertySources()
 				.addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, Map.of(UUID_REPRESENTATION, "standard")));
 	}

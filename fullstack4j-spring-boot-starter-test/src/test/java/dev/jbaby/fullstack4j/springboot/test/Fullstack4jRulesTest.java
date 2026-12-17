@@ -14,6 +14,7 @@
 package dev.jbaby.fullstack4j.springboot.test;
 
 import java.util.List;
+import java.util.Set;
 
 import com.tngtech.archunit.ArchConfiguration;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -49,7 +50,7 @@ class Fullstack4jRulesTest {
 	void aConformingApplicationBreaksNoRule() {
 		JavaClasses classes = classesIn(CONFORMING);
 
-		assertThat(Fullstack4jRules.rules(CONFORMING))
+		assertThat(Fullstack4jRules.rules(CONFORMING, Set.of("shell")))
 			.allSatisfy((rule) -> assertThat(violations(rule, classes)).as(rule.getDescription()).isEmpty());
 	}
 
@@ -63,37 +64,84 @@ class Fullstack4jRulesTest {
 	}
 
 	@Test
-	void slicesAreNamedAfterBusinessCapabilities() {
-		assertThat(violations(Fullstack4jRules.slicesAreBusinessCapabilities(VIOLATING)))
+	void componentsAreNamedAfterBusinessCapabilities() {
+		assertThat(violations(Fullstack4jRules.componentsAreBusinessCapabilities(VIOLATING)))
 			.satisfiesExactlyInAnyOrder(
 					(violation) -> assertThat(violation)
-						.contains("violating.shared.Money is in slice shared, which isn't named after"),
+						.contains("violating.shared.Money is in component shared, which isn't named after"),
+					(violation) -> assertThat(violation).contains(
+							"violating.invoiceprocessing.boundary.Batch is in component invoiceprocessing, which isn't"),
+					(violation) -> assertThat(violation).contains("violating.ordering.web.OrderForm is in ordering.web, "
+							+ "but a business component holds only ordering.boundary, ordering.control and ordering.entity"));
+	}
+
+	@Test
+	void componentsKeepOnlyTheirSpecAtTheTop() {
+		assertThat(violations(Fullstack4jRules.componentsKeepOnlyTheirSpecAtTheTop(VIOLATING)))
+			.satisfiesExactlyInAnyOrder(
 					(violation) -> assertThat(violation)
-						.contains("violating.ordering.web.OrderForm is in ordering.web, but below a slice there is only"));
+						.contains("violating.billing.BillingHelper is in the base package of billing, which holds only"),
+					(violation) -> assertThat(violation)
+						.contains("violating.shared.Money is in the base package of shared"));
 	}
 
 	@Test
-	void slicesShowOnlyTheirApi() {
-		assertThat(violations(Fullstack4jRules.slicesShowOnlyTheirApi(VIOLATING)))
+	void layersPointDownward() {
+		assertThat(violations(Fullstack4jRules.layersPointDownward(VIOLATING)))
+			.satisfiesExactly((violation) -> assertThat(violation).contains(
+					"violating.ordering.control.Shipping in control uses " + VIOLATING + ".ordering.boundary.OrdersPage in boundary"));
+	}
+
+	@Test
+	void componentsMeetThroughControlAndEntity() {
+		assertThat(violations(Fullstack4jRules.componentsMeetThroughControlAndEntity(VIOLATING, Set.of())))
+			.satisfiesExactlyInAnyOrder(
+					(violation) -> assertThat(violation).contains("violating.billing.control.Ledger uses "
+							+ VIOLATING + ".ordering.boundary.Orders, the boundary of ordering"),
+					(violation) -> assertThat(violation).contains("violating.ordering.boundary.OrdersPage uses "
+							+ VIOLATING + ".shell.boundary.ShopPage, the boundary of shell"),
+					(violation) -> assertThat(violation).contains("violating.billing.entity.Reminder is an entity and uses "
+							+ VIOLATING + ".ordering.control.Shipping in the control of ordering"));
+	}
+
+	@Test
+	void aLayoutComponentLendsItsBoundaryToOtherBoundaries() {
+		assertThat(violations(Fullstack4jRules.componentsMeetThroughControlAndEntity(VIOLATING, Set.of("shell"))))
+			.noneSatisfy((violation) -> assertThat(violation).contains("ShopPage"))
+			.anySatisfy((violation) -> assertThat(violation).contains("the boundary of ordering"));
+	}
+
+	@Test
+	void theBoundaryIsTheEntryPoint() {
+		assertThat(violations(Fullstack4jRules.theBoundaryIsTheEntryPoint(VIOLATING)))
+			.satisfiesExactlyInAnyOrder(
+					(violation) -> assertThat(violation).contains("violating.ordering.control.Shipping.ship(java.lang.String) "
+							+ "is annotated with @Transactional, which belongs in the boundary"),
+					(violation) -> assertThat(violation).contains("violating.billing.control.Ledger.on(")
+						.contains("is annotated with @ApplicationModuleListener, which belongs in the boundary"));
+	}
+
+	@Test
+	void persistenceLivesInTheEntity() {
+		assertThat(violations(Fullstack4jRules.persistenceLivesInTheEntity(VIOLATING)))
+			.satisfiesExactlyInAnyOrder((violation) -> assertThat(violation).contains("violating.billing.boundary.Note>"),
+					(violation) -> assertThat(violation).contains("violating.billing.control.Payment>"));
+	}
+
+	@Test
+	void wicketComponentsLiveInTheBoundary() {
+		assertThat(violations(Fullstack4jRules.wicketComponentsLiveInTheBoundary(VIOLATING)))
 			.satisfiesExactly((violation) -> assertThat(violation)
-				.contains("violating.billing.BillingHelper is in the base package of billing"));
+				.contains("violating.billing.control.InvoicePanel is a Wicket component outside the boundary of billing"));
 	}
 
 	@Test
-	void documentsStayInternal() {
-		assertThat(violations(Fullstack4jRules.documentsStayInternal(VIOLATING)))
-			.satisfiesExactly((violation) -> assertThat(violation).contains("violating.billing.Note>"));
-	}
-
-	@Test
-	void dataStaysBehindTheFacade() {
-		assertThat(violations(Fullstack4jRules.dataStaysBehindTheFacade(VIOLATING)))
-			.allSatisfy((violation) -> assertThat(violation).containsAnyOf("violating.ordering.OrdersPage",
-					"violating.billing.Note"))
-			.anySatisfy((violation) -> assertThat(violation).contains("violating.ordering.OrdersPage.repository")
-				.contains("OrderRepository"))
-			.anySatisfy((violation) -> assertThat(violation).contains("violating.billing.Note")
-				.contains("org.springframework.data.mongodb.core.mapping.Document"));
+	void wicketComponentsReachDataThroughAFacade() {
+		assertThat(violations(Fullstack4jRules.wicketComponentsReachDataThroughAFacade()))
+			.isNotEmpty()
+			.allSatisfy((violation) -> assertThat(violation).contains("violating.ordering.boundary.OrdersPage"))
+			.anySatisfy((violation) -> assertThat(violation).contains("violating.ordering.boundary.OrdersPage.repository")
+				.contains("OrderRepository"));
 	}
 
 	@Test
@@ -101,35 +149,35 @@ class Fullstack4jRulesTest {
 		assertThat(violations(Fullstack4jRules.listenersHearRecords()))
 			.satisfiesExactlyInAnyOrder(
 					(violation) -> assertThat(violation).contains("Cancellations.on(")
-						.contains("listens to " + VIOLATING + ".ordering.internal.OrderCancelled, which isn't a record"),
+						.contains("listens to " + VIOLATING + ".ordering.entity.OrderCancelled, which isn't a record"),
 					(violation) -> assertThat(violation).contains("Invoices.onRaised(")
-						.contains("listens to " + VIOLATING + ".billing.internal.Invoice, which is a document"));
+						.contains("listens to " + VIOLATING + ".billing.entity.Invoice, which is a document"));
 	}
 
 	@Test
-	void onlyTheOwningSliceCreatesItsEvents() {
-		assertThat(violations(Fullstack4jRules.onlyTheOwningSliceCreatesItsEvents(VIOLATING)))
+	void onlyTheOwningComponentCreatesItsEvents() {
+		assertThat(violations(Fullstack4jRules.onlyTheOwningComponentCreatesItsEvents(VIOLATING)))
 			.satisfiesExactly((violation) -> assertThat(violation).contains("Invoices.pretendShipped(")
-				.contains("creates " + VIOLATING + ".ordering.OrderShipped, an event of ordering"));
+				.contains("creates " + VIOLATING + ".ordering.entity.OrderShipped, an event of ordering"));
 	}
 
 	@Test
-	void componentsHoldNoDocuments() {
-		assertThat(violations(Fullstack4jRules.componentsHoldNoDocuments()))
+	void wicketComponentsHoldNoPersistentObjects() {
+		assertThat(violations(Fullstack4jRules.wicketComponentsHoldNoPersistentObjects()))
 			.satisfiesExactlyInAnyOrder(
-					(violation) -> assertThat(violation).contains("violating.ordering.OrdersPage.lastShipped>"),
+					(violation) -> assertThat(violation).contains("violating.ordering.boundary.OrdersPage.lastShipped>"),
 					// a document captured by an anonymous component ends up in a field, too
-					(violation) -> assertThat(violation).contains("violating.ordering.OrdersPage$1.val$first>"));
+					(violation) -> assertThat(violation).contains("violating.ordering.boundary.OrdersPage$1.val$first>"));
 	}
 
 	@Test
-	void componentsAreNotSpringBeans() {
-		assertThat(violations(Fullstack4jRules.componentsAreNotSpringBeans()))
+	void wicketComponentsAreNotSpringBeans() {
+		assertThat(violations(Fullstack4jRules.wicketComponentsAreNotSpringBeans()))
 			.satisfiesExactlyInAnyOrder(
 					(violation) -> assertThat(violation)
-						.contains("violating.billing.internal.InvoicePanel is annotated with @Component"),
+						.contains("violating.billing.control.InvoicePanel is annotated with @Component"),
 					(violation) -> assertThat(violation)
-						.contains("violating.billing.InvoicesPage.refresh() is annotated with @Transactional"));
+						.contains("violating.billing.boundary.InvoicesPage.refresh() is annotated with @Transactional"));
 	}
 
 	@Test

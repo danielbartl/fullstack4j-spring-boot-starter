@@ -11,9 +11,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * Takes orders and ships them.
- */
 @ApplicationModule(displayName = "Ordering")
 package dev.jbaby.fullstack4j.springboot.test.rules.conforming.ordering;
 

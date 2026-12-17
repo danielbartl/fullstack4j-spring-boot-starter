@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         # The supported Java range; see the Compatibility Matrix in the README. The tests start
-        # MongoDB with Testcontainers, which uses the Docker daemon the runner comes with.
-        java: [17, 21, 25]
+        # MongoDB and PostgreSQL with Testcontainers, which use the Docker daemon the runner comes with.
+        java: [21, 25]
     name: Java ${{ matrix.java }}
     steps:
       - uses: actions/checkout@v7
