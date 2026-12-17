@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>dev.jbaby</groupId>
+		<artifactId>fullstack4j-spring-boot-starter-parent</artifactId>
+		<version>0.8.0-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>fullstack4j-dependencies</artifactId>
+	<packaging>pom</packaging>
+
+	<name>fullstack4j Dependencies</name>
+	<description>
+		The versions a fullstack4j application builds with: the two starters, Spring Modulith, Apache
+		Wicket, the Wicket Spring Boot Starter, wicket-testkit, Taikai, and the add-ons Wicket Oat and
+		Shadwick. Import it next to spring-boot-starter-parent, then declare the starters and the add-ons
+		without a version. Spring Boot manages the rest of the add-ons (MongoDB, JPA, Testcontainers).
+	</description>
+
+	<!-- Everything comes from the parent's dependencyManagement, which an import of this pom brings
+	     with it. It is a module of its own so that applications import a pom named for that purpose,
+	     and so that the parent's build settings stay out of their sight. -->
+</project>

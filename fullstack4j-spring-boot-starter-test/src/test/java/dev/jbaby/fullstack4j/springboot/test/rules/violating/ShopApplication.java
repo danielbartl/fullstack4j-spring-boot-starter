@@ -15,9 +15,6 @@ package dev.jbaby.fullstack4j.springboot.test.rules.violating;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-/**
- * Breaks each fullstack4j rule at least once.
- */
 @SpringBootApplication
 public class ShopApplication {
 }

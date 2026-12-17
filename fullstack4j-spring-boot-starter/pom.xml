@@ -17,24 +17,17 @@
 	<name>fullstack4j Spring Boot Starter</name>
 	<description>
 		Everything a fullstack4j application needs, at versions that work together: Apache Wicket with
-		the Wicket Spring Boot Starter, Wicket Oat, Spring Modulith and MongoDB.
+		the Wicket Spring Boot Starter and Spring Modulith. MongoDB, JPA, Wicket Oat and Shadwick are
+		add-ons the application declares itself, at the versions fullstack4j-dependencies pins.
 	</description>
 
 	<dependencies>
-		<!-- Wicket on Spring Boot: WicketFilter, @SpringBean, Spring MVC and an embedded Tomcat -->
+		<!-- Wicket on Spring Boot: WicketFilter, @SpringBean, Spring MVC, an embedded Tomcat, and the
+		     fit to Spring Security when the application has it -->
 		<dependency>
 			<groupId>dev.jbaby</groupId>
 			<artifactId>wicket-spring-boot-starter</artifactId>
 		</dependency>
-		<!-- Oat components for the UI -->
-		<dependency>
-			<groupId>dev.jbaby</groupId>
-			<artifactId>wicket-oat-core</artifactId>
-		</dependency>
-		<!-- Declared here, although both starters above bring them, so that every Wicket artifact
-		     resolves to ${wicket.version}: Wicket Oat brings an older Wicket, and Maven picks the
-		     declaration nearest to the application. This is what spares applications a
-		     dependencyManagement entry of their own. -->
 		<dependency>
 			<groupId>org.apache.wicket</groupId>
 			<artifactId>wicket-core</artifactId>
@@ -44,26 +37,28 @@
 			<artifactId>wicket-extensions</artifactId>
 		</dependency>
 
-		<!-- MongoDB, through Spring Data -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-mongodb</artifactId>
-		</dependency>
-
-		<!-- Spring Modulith, with its event publication registry in MongoDB -->
+		<!-- Spring Modulith: one module per business component. The event publication registry comes
+		     with the persistence add-on (spring-modulith-starter-mongodb or -jpa). -->
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-starter-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.modulith</groupId>
-			<artifactId>spring-modulith-starter-mongodb</artifactId>
 		</dependency>
 
 		<!-- Test dependencies -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- The add-ons the starter's own code serves: MongoDB for the UUID default -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-mongodb</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.wicket</groupId>
+			<artifactId>wicket-tester</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

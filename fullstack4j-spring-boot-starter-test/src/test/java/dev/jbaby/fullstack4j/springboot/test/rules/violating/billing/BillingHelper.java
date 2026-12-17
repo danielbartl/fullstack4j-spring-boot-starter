@@ -13,6 +13,7 @@
  */
 package dev.jbaby.fullstack4j.springboot.test.rules.violating.billing;
 
+// a class next to the spec instead of in a layer
 public class BillingHelper {
 
 	public String number(String orderId) {

@@ -1,6 +1,6 @@
 package com.example.shop.billing;
 
-// a helper in the slice's public API
+// a class next to the component's spec
 public class BillingHelper {
 
 	public String number(String orderId) {

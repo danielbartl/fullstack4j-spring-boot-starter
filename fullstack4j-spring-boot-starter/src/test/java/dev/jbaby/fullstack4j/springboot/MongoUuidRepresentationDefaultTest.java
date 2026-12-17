@@ -21,11 +21,13 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.mongodb.autoconfigure.MongoProperties;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.env.SystemEnvironmentPropertySource;
+import org.springframework.core.io.DefaultResourceLoader;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,6 +43,17 @@ class MongoUuidRepresentationDefaultTest {
 		new MongoUuidRepresentationDefault().postProcessEnvironment(environment, new SpringApplication());
 
 		assertThat(environment.getProperty("spring.mongodb.representation.uuid")).isEqualTo("standard");
+	}
+
+	@Test
+	void addsNothingWithoutTheMongoDbDriver() {
+		StandardEnvironment environment = new StandardEnvironment();
+		SpringApplication application = new SpringApplication();
+		application.setResourceLoader(new DefaultResourceLoader(new FilteredClassLoader("com.mongodb")));
+
+		new MongoUuidRepresentationDefault().postProcessEnvironment(environment, application);
+
+		assertThat(environment.getProperty("spring.mongodb.representation.uuid")).isNull();
 	}
 
 	@Test
