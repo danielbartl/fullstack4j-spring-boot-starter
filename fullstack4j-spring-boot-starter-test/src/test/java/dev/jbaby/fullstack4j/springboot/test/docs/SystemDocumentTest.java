@@ -143,6 +143,57 @@ class SystemDocumentTest {
 			.contains("<a href=\"billing.html\">Billing</a>");
 	}
 
+	@Test
+	void givenTheSharedLayoutWithoutRequirements_whenTheDocumentIsWritten_thenItIsTheLayoutAndNoGap() throws IOException {
+		// given shell, whose boundary is exposed as the layout
+		exposeShellAsTheLayout();
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		Path document = this.project.resolve(SystemDocument.DIRECTORY);
+		assertThat(Files.readString(index)).contains("The layout every page shares.</td><td>"
+				+ "<span class=\"chip layout\">layout</span>");
+		assertThat(Files.readString(document.resolve("shell.html"))).contains("chip layout", "needs no requirements")
+			.doesNotContain("/fullstack4j new shell");
+		assertThat(codeWithoutASpec()).contains("stock.html").doesNotContain("shell.html");
+	}
+
+	@Test
+	void givenALayoutThatAlsoHoldsLogic_whenTheDocumentIsWritten_thenItIsCodeWithoutASpec() throws IOException {
+		// given shell, with a class in control as well
+		exposeShellAsTheLayout();
+		Path control = this.project.resolve("src/main/java/com/acme/shop/shell/control/Discounts.java");
+		Files.createDirectories(control.getParent());
+		Files.writeString(control, "package com.acme.shop.shell.control;\n\npublic class Discounts {\n}\n");
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(codeWithoutASpec()).contains("shell.html");
+	}
+
+	private void exposeShellAsTheLayout() throws IOException {
+		Path boundary = this.project.resolve("src/main/java/com/acme/shop/shell/boundary/package-info.java");
+		Files.createDirectories(boundary.getParent());
+		Files.writeString(boundary, """
+				/// The page layout every component's pages extend.
+				@NamedInterface("layout")
+				package com.acme.shop.shell.boundary;
+
+				import org.springframework.modulith.NamedInterface;
+				""");
+	}
+
+	private String codeWithoutASpec() throws IOException {
+		String gaps = Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("gaps.html"));
+		return Stream.of(gaps.split("<h2>")).filter((section) -> section.startsWith("Code without a spec"))
+			.findFirst()
+			.orElseThrow();
+	}
+
 	private static Outcome passed(String name) {
 		return new Outcome("com.acme.shop.ordering.OrdersTests", name, name, Outcome.Status.PASSED);
 	}

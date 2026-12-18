@@ -205,12 +205,7 @@ public final class SystemDocument {
 		html.append(screensOf(component.name, "h3"));
 		List<Group> groups = component.requirements();
 		if (groups.isEmpty()) {
-			html.append(!component.exists() ? "<p class=\"note\">Planned: there is no code yet.</p>"
-					: isPlanned(component)
-							? "<p class=\"note\">Planned: there is only a page saying what will come. "
-									+ "<code>/fullstack4j sketch " + component.name + "</code> builds its screens.</p>"
-							: "<p class=\"note\">No requirements are specified yet. <code>/fullstack4j new "
-									+ component.name + "</code> declares them.</p>");
+			html.append(noRequirements(component));
 		}
 		else {
 			html.append("<h3>What it promises</h3>");
@@ -288,6 +283,22 @@ public final class SystemDocument {
 			}
 		}
 		return html.toString();
+	}
+
+	private String noRequirements(Component component) {
+		if (!component.exists()) {
+			return "<p class=\"note\">Planned: there is no code yet.</p>";
+		}
+		if (isPlanned(component)) {
+			return "<p class=\"note\">Planned: there is only a page saying what will come. "
+					+ "<code>/fullstack4j sketch " + component.name + "</code> builds its screens.</p>";
+		}
+		if (isLayout(component)) {
+			return "<p class=\"note\">The layout the other components' pages share: it holds no logic, so it needs "
+					+ "no requirements.</p>";
+		}
+		return "<p class=\"note\">No requirements are specified yet. <code>/fullstack4j new " + component.name
+				+ "</code> declares them.</p>";
 	}
 
 	private String architecture() {
@@ -501,7 +512,7 @@ public final class SystemDocument {
 
 	enum Status {
 
-		PLANNED("planned"), SKETCHED("sketched"), NO_SPEC("no spec"), SPECIFIED("specified"), BUILT("built"),
+		PLANNED("planned"), SKETCHED("sketched"), NO_SPEC("no spec"), LAYOUT("layout"), SPECIFIED("specified"), BUILT("built"),
 		DECLARED("not tested"),
 		PROVED("proved"), FAILING("failing");
 
@@ -526,6 +537,10 @@ public final class SystemDocument {
 			if (isPlanned(component)) {
 				return Status.PLANNED;
 			}
+			// the shared layout only composes pages, so it promises nothing a test could prove
+			if (isLayout(component)) {
+				return Status.LAYOUT;
+			}
 			// the sketch mode marks a sketch's spec; other code without requirements has no spec
 			return isSketch(component) ? Status.SKETCHED : Status.NO_SPEC;
 		}
@@ -538,6 +553,14 @@ public final class SystemDocument {
 
 	private static boolean isPlanned(Component component) {
 		return component.spec.quote().toLowerCase(Locale.ROOT).startsWith("planned");
+	}
+
+	// a component around the capabilities that holds only a boundary, exposed as the layout
+	private boolean isLayout(Component component) {
+		return component.exposesLayout() && component.classes("control").isEmpty()
+				&& component.classes("entity").isEmpty()
+				&& this.sources.capabilities().stream()
+					.noneMatch((capability) -> capability.name().equals(component.name));
 	}
 
 	private Progress progress(Component component) {
