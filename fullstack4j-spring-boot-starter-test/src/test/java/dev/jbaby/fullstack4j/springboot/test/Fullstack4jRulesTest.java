@@ -181,6 +181,21 @@ class Fullstack4jRulesTest {
 	}
 
 	@Test
+	void facadeMethodsHaveACaller() {
+		assertThat(violations(Fullstack4jRules.facadeMethodsHaveACaller(VIOLATING)))
+			.anySatisfy((violation) -> assertThat(violation).contains("violating.ordering.boundary.Orders.archive(")
+				.contains("is a public method of the facade Orders that nothing calls"))
+			.noneSatisfy((violation) -> assertThat(violation).contains("Invoices.on("));
+	}
+
+	@Test
+	void sampleDataStaysInTests() {
+		assertThat(violations(Fullstack4jRules.sampleDataStaysInTests()))
+			.anySatisfy((violation) -> assertThat(violation).contains("violating.billing.control.SampleInvoices")
+				.contains("net.datafaker.Faker"));
+	}
+
+	@Test
 	void checksTheApplicationsPackage() {
 		assertThat(Fullstack4jRules.builder(ShopApplication.class).build().namespace()).isEqualTo(CONFORMING);
 	}

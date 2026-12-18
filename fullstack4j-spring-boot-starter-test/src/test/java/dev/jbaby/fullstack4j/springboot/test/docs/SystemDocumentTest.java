@@ -1,0 +1,128 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package dev.jbaby.fullstack4j.springboot.test.docs;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Builds the {@link SystemDocument} of the small shop under {@code src/test/resources/system-document}:
+ * {@code ordering} has a brief and a spec with two requirements, {@code billing} only a line in the
+ * system brief, and {@code shell} is no capability.
+ *
+ * @author Daniel Bartl
+ */
+class SystemDocumentTest {
+
+	@TempDir
+	Path project;
+
+	@BeforeEach
+	void copyTheShop() throws IOException {
+		Path shop = Path.of("src/test/resources/system-document");
+		try (Stream<Path> files = Files.walk(shop)) {
+			for (Path file : files.filter(Files::isRegularFile).toList()) {
+				Path target = this.project.resolve(shop.relativize(file).toString());
+				Files.createDirectories(target.getParent());
+				Files.copy(file, target);
+			}
+		}
+	}
+
+	@Test
+	void givenOneRequirementProvedAndOneFailing_whenTheDocumentIsWritten_thenTheCapabilityIsSpecifiedWithOneProved()
+			throws IOException {
+		// given
+		List<Outcome> outcomes = List.of(passed("R1.1 — keeps a placed order open"),
+				failed("R1.2 — rejects an empty order"));
+
+		// when
+		Path index = SystemDocument.of(this.project).outcomes(outcomes).write();
+
+		// then
+		String overview = Files.readString(index);
+		assertThat(overview).contains("<h1>Shop</h1>", "<p class=\"lead\">Let customers order widgets and get them shipped.</p>",
+				"<strong>Vision:</strong> Every order arrives.",
+				"<a href=\"ordering.html\">Ordering</a>", "chip specified", "1 of 2 proved",
+				"<a href=\"billing.html\">Billing</a>", "chip planned", "Version 1.2.3");
+		String ordering = Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("ordering.html"));
+		assertThat(ordering).contains("Customers order widgets, and the shop ships them.",
+				"<span class=\"chip proved\">proved</span> <span class=\"id\">R1.1</span>",
+				"<span class=\"chip failing\">failing</span> <span class=\"id\">R1.2</span>",
+				"<em>(why: an empty order ships nothing)</em>", "<code>Orders</code>", "Ordering — use case");
+	}
+
+	@Test
+	void givenACapabilityWithoutCode_whenTheDocumentIsWritten_thenTheGapsListItAndTheOpenIssues() throws IOException {
+		// given no tests
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		String gaps = Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("gaps.html"));
+		assertThat(gaps).contains("<a href=\"billing.html\">Billing</a>", "R1.1", "R1.2",
+				"may a customer cancel a shipped order?", "how many widgets per order?");
+		String architecture = Files
+			.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("architecture.html"));
+		assertThat(architecture).contains("an order ships once", "one invoice per order", "fullstack4j · Shadwick · JPA");
+	}
+
+	@Test
+	void givenAComponentThatIsNoCapability_whenTheDocumentIsWritten_thenItIsListedAroundTheCapabilities()
+			throws IOException {
+		// given shell, which the system brief doesn't name
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains("Around the capabilities",
+				"<a href=\"shell.html\">Shell</a></th><td>The layout every page shares.");
+	}
+
+	@Test
+	void givenCodeWithAClassicJavadocAndNoRequirements_whenTheDocumentIsWritten_thenItHasNoSpecAndItsPurpose()
+			throws IOException {
+		// given stock, whose package-info has a /** */ comment and no requirements
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains(
+				"<a href=\"stock.html\">Stock</a></th><td>The widgets on the shelves, counted by <code>ordering</code>.",
+				"<span class=\"chip no_spec\">no spec</span>");
+		assertThat(Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("gaps.html")))
+			.contains("Code without a spec", "<a href=\"stock.html\">Stock</a>");
+	}
+
+	private static Outcome passed(String name) {
+		return new Outcome("com.acme.shop.ordering.OrdersTests", name, name, Outcome.Status.PASSED);
+	}
+
+	private static Outcome failed(String name) {
+		return new Outcome("com.acme.shop.ordering.OrdersTests", name, name, Outcome.Status.FAILED);
+	}
+
+}

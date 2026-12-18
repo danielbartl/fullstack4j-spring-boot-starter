@@ -60,6 +60,12 @@
 		<wicket-oat.version>0.8.0</wicket-oat.version>
 		<shadwick.version>0.4.0</shadwick.version>
 		<taikai.version>3.1.0</taikai.version>
+		<!-- Sample data for sketches, screenshots and the development database; test scope only -->
+		<datafaker.version>3.0.0</datafaker.version>
+		<!-- The system document renders the briefs and specs, which are Markdown -->
+		<commonmark.version>0.33.0</commonmark.version>
+		<!-- The screenshot add-on: an application adds it to get screenshots in its system document -->
+		<playwright.version>1.66.0</playwright.version>
 
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -137,6 +143,26 @@
 				<version>${shadwick.version}</version>
 			</dependency>
 
+			<dependency>
+				<groupId>net.datafaker</groupId>
+				<artifactId>datafaker</artifactId>
+				<version>${datafaker.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.commonmark</groupId>
+				<artifactId>commonmark</artifactId>
+				<version>${commonmark.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.commonmark</groupId>
+				<artifactId>commonmark-ext-gfm-tables</artifactId>
+				<version>${commonmark.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.microsoft.playwright</groupId>
+				<artifactId>playwright</artifactId>
+				<version>${playwright.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>com.enofex</groupId>
 				<artifactId>taikai</artifactId>

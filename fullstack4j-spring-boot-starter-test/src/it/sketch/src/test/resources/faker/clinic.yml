@@ -1,0 +1,4 @@
+en:
+  faker:
+    clinic:
+      reason: ["Vaccination", "Limping on the left paw", "Annual check-up", "Dental cleaning"]
