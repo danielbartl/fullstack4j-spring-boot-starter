@@ -407,6 +407,10 @@ architecture. It is built from what the project already holds:
 | `architecture.html` | The stack, interactions, invariants, decisions, a dependency matrix, who may open which page, and the rules |
 | `gaps.html` | Planned capabilities, sketches without a spec, code without a spec, requirements without a passing test, the briefs' open issues |
 
+A capability is *planned* until it has code. One that has only its place in the app map, a page saying what it will
+show, stays planned when the `>` line of its `package-info.java` starts with `Planned:`; a sketch's starts with
+`Sketch:`.
+
 Before the implementation, the document shows each capability from its brief and its sketch's screenshots;
 afterwards, it is a snapshot of the application. It needs nothing but the test starter: the listener that writes it
 registers itself with JUnit and only runs when the property is set.
@@ -436,6 +440,10 @@ The tour signs in as a visitor and as each persona through the sketch toolbar's 
 without parameters and the stops you name, and records what each persona got, which the document shows as an
 access matrix. A stop may also act on the page before the screenshot, to show a form with its errors, say. For the
 blank slates, run a second tour class with `fullstack4j.sample-data=empty`.
+
+A page that refuses a persona is part of that matrix. A page that answers with a server error, or a stop without a
+screenshot, fails the test and is named in its message. Pages that are error pages themselves (`isErrorPage()`) are
+left out.
 
 ---
 

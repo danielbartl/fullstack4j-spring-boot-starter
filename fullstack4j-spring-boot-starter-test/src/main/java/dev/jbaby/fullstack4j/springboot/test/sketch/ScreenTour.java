@@ -40,9 +40,13 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import org.apache.wicket.ThreadContext;
 import org.apache.wicket.core.request.handler.BookmarkablePageRequestHandler;
+import org.apache.wicket.core.request.handler.IPageClassRequestHandler;
 import org.apache.wicket.core.request.handler.PageProvider;
 import org.apache.wicket.markup.html.WebPage;
+import org.apache.wicket.mock.MockWebRequest;
 import org.apache.wicket.protocol.http.WebApplication;
+import org.apache.wicket.request.IRequestHandler;
+import org.apache.wicket.request.IRequestHandlerDelegate;
 import org.apache.wicket.request.Url;
 
 import org.springframework.web.context.WebApplicationContext;
@@ -76,8 +80,9 @@ import dev.jbaby.fullstack4j.springboot.test.docs.SystemDocument;
  * }
  * </pre>
  * <p>
- * A page that answers with an error, or sends the persona elsewhere (to sign in, say), gets no
- * screenshot; the document lists who may open what. Screenshots go to
+ * A page that refuses the persona, or sends them elsewhere (to sign in, say), gets no screenshot; the
+ * document lists who may open what. The tour fails when a page answers with a server error, or when a
+ * stop you added gives no screenshot. Screenshots go to
  * {@code target/fullstack4j-docs/screens/}, under the sample data that ran
  * ({@code fullstack4j.sample-data}). Run the tour again with other sample data, such as
  * {@code empty}, from a second test class with that property, to show the blank slates.
@@ -185,6 +190,7 @@ public final class ScreenTour {
 	/**
 	 * Visits the pages, takes the screenshots and adds them to the system document's list.
 	 * @return what the tour saw, one line per visit
+	 * @throws AssertionError if a page answered with a server error, or a stop gave no screenshot
 	 */
 	public List<Screen> take() {
 		Map<String, String> pages = mountedPages();
@@ -208,7 +214,7 @@ public final class ScreenTour {
 			}
 			for (Stop stop : this.stops) {
 				signIn(page, stop.persona());
-				screens.add(visit(page, directory, stop.persona(), stop.path(), pageOf(stop.path(), pages),
+				screens.add(visit(page, directory, stop.persona(), stop.path(), pageOf(stop.path()),
 						stop.caption(), stop.action()));
 			}
 		}
@@ -216,7 +222,21 @@ public final class ScreenTour {
 			throw new UncheckedIOException(ex);
 		}
 		record(screens);
+		requireScreens(screens);
 		return screens;
+	}
+
+	static void requireScreens(List<Screen> screens) {
+		List<String> missing = screens.stream()
+			.filter((screen) -> screen.file() == null)
+			.filter((screen) -> screen.caption() != null || screen.outcome().matches("5\\d\\d"))
+			.map((screen) -> screen.persona() + " on " + screen.path()
+					+ ((screen.caption() != null) ? " (" + screen.caption() + ")" : "") + ": " + screen.outcome())
+			.toList();
+		if (!missing.isEmpty()) {
+			throw new AssertionError("The screenshot tour, with " + screens.get(0).data()
+					+ " sample data, got no screenshot of:\n  " + String.join("\n  ", missing));
+		}
 	}
 
 	private void signIn(Page page, String persona) {
@@ -240,10 +260,9 @@ public final class ScreenTour {
 			Consumer<Page> action) throws IOException {
 		Response response = page.navigate(this.baseUrl + path);
 		int status = (response != null) ? response.status() : 0;
-		// without a session cookie yet, the servlet container keeps the session in the path
-		String landed = URI.create(page.url()).getPath().replaceFirst(";jsessionid=[^/]*$", "");
-		if (status == 200 && !landed.equals(path)) {
-			return new Screen(this.data, persona, path, pageClass, caption, "redirected to " + landed, null, null);
+		String redirect = redirect(path, page.url());
+		if (status == 200 && redirect != null) {
+			return new Screen(this.data, persona, path, pageClass, caption, "redirected to " + redirect, null, null);
 		}
 		if (status != 200) {
 			return new Screen(this.data, persona, path, pageClass, caption, String.valueOf(status), null, null);
@@ -260,19 +279,33 @@ public final class ScreenTour {
 				page.title());
 	}
 
-	/** The pages mounted at a path without parameters, by path, found by asking Wicket for their URLs. */
-	Map<String, String> mountedPages() {
+	/** The path a visit to {@code path} was sent to instead, or null if it stayed; queries don't count. */
+	static String redirect(String path, String url) {
+		// without a session cookie yet, the servlet container keeps the session in the path
+		String landed = URI.create(url).getPath().replaceFirst(";jsessionid=[^/]*$", "");
+		return landed.equals(path.replaceFirst("\\?.*$", "")) ? null : landed;
+	}
+
+	private Map<String, String> mountedPages() {
+		List<Class<? extends WebPage>> types = new ArrayList<>();
+		for (JavaClass type : new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+			.importPackages(this.application.getClass().getPackageName())) {
+			if (type.isAssignableTo(WebPage.class) && !type.getModifiers().contains(JavaModifier.ABSTRACT)) {
+				types.add(type.reflect().asSubclass(WebPage.class));
+			}
+		}
+		return pages(types);
+	}
+
+	/** Those of the pages mounted at a path without parameters, by path, found by asking Wicket for their URLs. */
+	Map<String, String> pages(List<Class<? extends WebPage>> types) {
 		Map<String, String> pages = new TreeMap<>();
-		String base = this.application.getClass().getPackageName();
 		ThreadContext.setApplication(this.application);
 		try {
-			for (JavaClass type : new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-				.importPackages(base)) {
-				if (!type.isAssignableTo(WebPage.class) || type.getModifiers().contains(JavaModifier.ABSTRACT)) {
+			for (Class<? extends WebPage> pageClass : types) {
+				if (isErrorPage(pageClass)) {
 					continue;
 				}
-				@SuppressWarnings("unchecked")
-				Class<? extends WebPage> pageClass = (Class<? extends WebPage>) type.reflect();
 				Url url = this.application.getRootRequestMapper()
 					.mapHandler(new BookmarkablePageRequestHandler(new PageProvider(pageClass)));
 				if (url == null) {
@@ -293,19 +326,30 @@ public final class ScreenTour {
 		return pages;
 	}
 
-	// the page class of the longest mounted path the given one starts with, for a stop's component
-	private static String pageOf(String path, Map<String, String> pages) {
-		String best = null;
-		int length = -1;
-		for (Map.Entry<String, String> mounted : pages.entrySet()) {
-			String prefix = mounted.getKey();
-			boolean matches = path.equals(prefix) || (prefix.equals("/") ? true : path.startsWith(prefix + "/"));
-			if (matches && prefix.length() > length) {
-				best = mounted.getValue();
-				length = prefix.length();
-			}
+	// shown when something fails, with the status of the failure, so it is no screen to visit
+	private static boolean isErrorPage(Class<? extends WebPage> pageClass) {
+		try {
+			return pageClass.getMethod("isErrorPage").getDeclaringClass() != org.apache.wicket.Page.class;
 		}
-		return best;
+		catch (NoSuchMethodException ex) {
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	/** The class of the page Wicket shows at a path, for a stop's component, or null if it shows none. */
+	String pageOf(String path) {
+		ThreadContext.setApplication(this.application);
+		try {
+			MockWebRequest request = new MockWebRequest(Url.parse(path.substring(1)));
+			IRequestHandler handler = this.application.getRootRequestMapper().mapRequest(request);
+			while (handler instanceof IRequestHandlerDelegate delegate) {
+				handler = delegate.getDelegateHandler();
+			}
+			return (handler instanceof IPageClassRequestHandler page) ? page.getPageClass().getName() : null;
+		}
+		finally {
+			ThreadContext.detach();
+		}
 	}
 
 	private static void record(List<Screen> screens) {
