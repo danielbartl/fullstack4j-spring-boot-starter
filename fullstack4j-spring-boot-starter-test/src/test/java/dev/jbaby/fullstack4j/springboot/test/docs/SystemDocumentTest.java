@@ -175,6 +175,33 @@ class SystemDocumentTest {
 		assertThat(codeWithoutASpec()).contains("shell.html");
 	}
 
+	@Test
+	void givenThePackagesOfMovedCodeLeftEmpty_whenTheDocumentIsWritten_thenTheyAreNoComponent() throws IOException {
+		// given the directories that git mv leaves behind
+		Files.createDirectories(this.project.resolve("src/main/java/com/acme/shop/web/admin"));
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).doesNotContain("web.html");
+		assertThat(codeWithoutASpec()).contains("stock.html").doesNotContain("web.html");
+	}
+
+	@Test
+	void givenACapabilityWithAnEmptyPackage_whenTheDocumentIsWritten_thenItIsStillPlanned() throws IOException {
+		// given billing, which the system brief names, without a class
+		Files.createDirectories(this.project.resolve("src/main/java/com/acme/shop/billing/boundary"));
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve("billing.html")))
+			.contains("chip planned");
+		assertThat(codeWithoutASpec()).doesNotContain("billing.html");
+	}
+
 	private void exposeShellAsTheLayout() throws IOException {
 		Path boundary = this.project.resolve("src/main/java/com/acme/shop/shell/boundary/package-info.java");
 		Files.createDirectories(boundary.getParent());
