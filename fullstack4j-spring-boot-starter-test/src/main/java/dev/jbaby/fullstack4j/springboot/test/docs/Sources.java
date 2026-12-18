@@ -43,6 +43,9 @@ final class Sources {
 
 	private static final Pattern REQUIREMENT = Pattern.compile("^-\\s*(R\\d+\\.\\d+)\\s*[—–-]\\s*(.*)$");
 
+	private static final Pattern LAYOUT = Pattern
+		.compile("(?m)^@(?:[\\w.]+\\.)?NamedInterface\\((?:(?:value|name)\\s*=\\s*)?\\{?\\s*\"layout\"");
+
 	private static final Pattern GROUP = Pattern.compile("^###\\s*(R\\d+)\\s*:?\\s*(.*)$");
 
 	private static final Pattern CAPABILITY = Pattern
@@ -219,6 +222,13 @@ final class Sources {
 
 		boolean exists() {
 			return this.packageDirectory != null;
+		}
+
+		/** Whether its boundary is exposed as {@code @NamedInterface("layout")}, for other components' pages. */
+		boolean exposesLayout() {
+			return exists() && LAYOUT
+				.matcher(readIfExists(this.packageDirectory.resolve("boundary").resolve("package-info.java")))
+				.find();
 		}
 
 		/** The requirement groups of the spec, with their requirements. */

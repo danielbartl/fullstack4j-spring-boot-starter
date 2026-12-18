@@ -58,6 +58,7 @@ final class Style {
 			.chip.planned, .chip.declared { background: var(--planned); }
 			.chip.sketched { background: var(--sketched); }
 			.chip.no_spec { background: #bc4c00; }
+			.chip.layout { background: var(--planned); }
 			.chip.specified { background: var(--specified); }
 			.chip.built, .chip.proved { background: var(--built); }
 			.chip.failing { background: var(--failing); }
