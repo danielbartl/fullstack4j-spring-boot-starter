@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<!-- A sketch: Shadwick and Spring Security, no persistence add-on; its facade keeps its records in
+	     memory, sample data comes from the test starter's Faker, and the build writes the system document. -->
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>@spring-boot.version@</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>com.example</groupId>
+	<artifactId>sketch</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+
+	<!-- The one version an application names: everything below comes without one -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>@project.groupId@</groupId>
+				<artifactId>fullstack4j-dependencies</artifactId>
+				<version>@project.version@</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<dependency>
+			<groupId>@project.groupId@</groupId>
+			<artifactId>fullstack4j-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>dev.jbaby</groupId>
+			<artifactId>shadwick</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>@project.groupId@</groupId>
+			<artifactId>fullstack4j-spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>check-resolved-dependencies</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<!-- Every Wicket artifact resolves to the starter's Wicket version, whatever the add-ons bring -->
+								<requireSameVersions>
+									<dependencies>
+										<dependency>org.apache.wicket:*</dependency>
+									</dependencies>
+								</requireSameVersions>
+								<!-- Development-only tools are the application's choice, never the starters' -->
+								<bannedDependencies>
+									<excludes>
+										<exclude>org.springframework.boot:spring-boot-docker-compose</exclude>
+										<exclude>org.springframework.boot:spring-boot-devtools</exclude>
+										<exclude>com.julien-dubois.bootui</exclude>
+									</excludes>
+								</bannedDependencies>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

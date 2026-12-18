@@ -30,4 +30,9 @@ public class Orders {
 	public void ship(String id) {
 		this.shipping.ship(id);
 	}
+
+	// an operation no page, listener or tool calls
+	@Transactional
+	public void archive(String id) {
+	}
 }

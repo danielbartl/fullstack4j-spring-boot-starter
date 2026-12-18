@@ -17,9 +17,10 @@
 	<name>fullstack4j Dependencies</name>
 	<description>
 		The versions a fullstack4j application builds with: the two starters, Spring Modulith, Apache
-		Wicket, the Wicket Spring Boot Starter, wicket-testkit, Taikai, and the add-ons Wicket Oat and
-		Shadwick. Import it next to spring-boot-starter-parent, then declare the starters and the add-ons
-		without a version. Spring Boot manages the rest of the add-ons (MongoDB, JPA, Testcontainers).
+		Wicket, the Wicket Spring Boot Starter, wicket-testkit, Taikai, Datafaker, and the add-ons Wicket
+		Oat, Shadwick and Playwright. Import it next to spring-boot-starter-parent, then declare the
+		starters and the add-ons without a version. Spring Boot manages the rest of the add-ons (MongoDB,
+		JPA, Testcontainers).
 	</description>
 
 	<!-- Everything comes from the parent's dependencyManagement, which an import of this pom brings

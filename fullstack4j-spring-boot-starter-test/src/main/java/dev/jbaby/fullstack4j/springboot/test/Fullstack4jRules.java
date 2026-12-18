@@ -28,6 +28,7 @@ import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -95,6 +96,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
  * {@code *Control} or {@code *Dto}.</li>
  * <li>No field is injected with {@code @Autowired}, and no method calls its own
  * {@code @Transactional}, {@code @Async} or listener methods, which would bypass Spring's proxy.</li>
+ * <li>Every public method of a boundary's facade has a caller in the application, such as a page;
+ * entry points the framework calls, such as listeners, schedules, MCP tools and controllers, are
+ * exempt.</li>
+ * <li>Sample data stays in test code: no class uses Datafaker, which the test starter brings.</li>
  * <li>No test is {@code @Disabled}.</li>
  * </ul>
  * <p>
@@ -203,7 +208,37 @@ public final class Fullstack4jRules {
 				theBoundaryIsTheEntryPoint(base), persistenceLivesInTheEntity(base),
 				wicketComponentsLiveInTheBoundary(base), wicketComponentsReachDataThroughAFacade(),
 				listenersHearRecords(), onlyTheOwningComponentCreatesItsEvents(base),
-				wicketComponentsHoldNoPersistentObjects(), wicketComponentsAreNotSpringBeans());
+				wicketComponentsHoldNoPersistentObjects(), wicketComponentsAreNotSpringBeans(),
+				facadeMethodsHaveACaller(base), sampleDataStaysInTests());
+	}
+
+	static ArchRule facadeMethodsHaveACaller(String base) {
+		return methods()
+			.that(areFacadeOperations(base))
+			.should(new ArchCondition<JavaMethod>("be called from elsewhere in the application") {
+				@Override
+				public void check(JavaMethod method, ConditionEvents events) {
+					boolean called = method.getAccessesToSelf()
+						.stream()
+						.anyMatch((access) -> !access.getOriginOwner().equals(method.getOwner()));
+					if (!called) {
+						events.add(violated(method, method.getFullName() + " is a public method of the facade "
+								+ method.getOwner().getSimpleName() + " that nothing calls"));
+					}
+				}
+			})
+			.because("a facade offers what the component's pages, listeners or tools use; an operation "
+					+ "nobody calls is either missing its caller, or the spec promises something nobody asked "
+					+ "for: add the page or delete the method, and its operation in the spec")
+			.allowEmptyShould(true);
+	}
+
+	static ArchRule sampleDataStaysInTests() {
+		return noClasses()
+			.should().dependOnClassesThat().resideInAPackage("net.datafaker..")
+			.because("Datafaker comes with the test starter for sample data and isn't shipped: generate sample "
+					+ "data in test code and create it through the facades")
+			.allowEmptyShould(true);
 	}
 
 	static ArchRule componentsAreBusinessCapabilities(String base) {
@@ -480,6 +515,41 @@ public final class Fullstack4jRules {
 			.because("Wicket creates components itself, so Spring never proxies them; inject the boundary's "
 					+ "facade with @SpringBean and put transactions, events and async work on it")
 			.allowEmptyShould(true);
+	}
+
+	// the public methods of the Spring beans in a boundary that aren't Wicket components or entry points
+	// the framework calls: listeners, schedules, tools, web endpoints and overridden methods
+	private static DescribedPredicate<JavaMethod> areFacadeOperations(String base) {
+		return DescribedPredicate.describe("are public methods of a boundary's facade", (method) -> {
+			JavaClass owner = method.getOwner();
+			if (!layerOf(owner, base).equals(BOUNDARY) || owner.isAssignableTo(Component.class)
+					|| !carries(owner, "org.springframework.stereotype.Component")
+					|| carries(owner, "org.springframework.stereotype.Controller")
+					|| !method.getModifiers().contains(JavaModifier.PUBLIC)
+					|| method.getModifiers().contains(JavaModifier.STATIC)
+					|| method.getModifiers().contains(JavaModifier.SYNTHETIC)
+					|| method.getModifiers().contains(JavaModifier.BRIDGE)) {
+				return false;
+			}
+			boolean entryPoint = method.getAnnotations().stream().anyMatch((annotation) -> {
+				String name = annotation.getRawType().getSimpleName();
+				return name.endsWith("Listener") || name.endsWith("Mapping") || name.endsWith("Handler")
+						|| ENTRY_POINTS.contains(name);
+			});
+			return !entryPoint && !overrides(method);
+		});
+	}
+
+	private static final Set<String> ENTRY_POINTS = Set.of("Scheduled", "Bean", "Tool", "McpTool", "McpResource",
+			"McpPrompt", "McpComplete", "MessageMapping", "SubscribeMapping");
+
+	private static boolean overrides(JavaMethod method) {
+		String[] parameters = method.getRawParameterTypes().stream().map(JavaClass::getName).toArray(String[]::new);
+		JavaClass owner = method.getOwner();
+		return owner.getAllRawInterfaces().stream()
+			.anyMatch((type) -> type.tryGetMethod(method.getName(), parameters).isPresent())
+				|| owner.getAllRawSuperclasses().stream()
+					.anyMatch((type) -> type.tryGetMethod(method.getName(), parameters).isPresent());
 	}
 
 	private static DescribedPredicate<JavaClass> areInAComponentsBasePackage(String base) {

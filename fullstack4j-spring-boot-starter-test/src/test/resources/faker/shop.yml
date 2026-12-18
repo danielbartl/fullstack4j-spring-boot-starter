@@ -1,0 +1,4 @@
+en:
+  faker:
+    shop:
+      product: ["Widget", "Gadget", "Sprocket"]

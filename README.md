@@ -86,6 +86,7 @@ Spring Boot's parent pins the rest.
 | **JPA** | `spring-boot-starter-data-jpa`, `spring-modulith-starter-jpa`, a JDBC driver such as `org.postgresql:postgresql` | `org.testcontainers:testcontainers-postgresql` | [`PostgreSqlConfiguration`](#databases-in-tests-and-while-developing) |
 | **Wicket Oat** | `dev.jbaby:wicket-oat-core` | | |
 | **Shadwick** | `dev.jbaby:shadwick` | | |
+| **Screenshots** | | `com.microsoft.playwright:playwright` | [`ScreenTour`](#the-system-document) |
 
 The persistence add-on brings Spring Modulith's event publication registry, and with it
 `@ApplicationModuleListener`. For MongoDB, the starter also sets [the UUID default](#the-uuid-default).
@@ -99,7 +100,7 @@ For batch work, use Spring Batch, whose version Spring Boot manages. JobRunr isn
 |---|---|
 | `fullstack4j-dependencies` | The versions above, for your `dependencyManagement` |
 | `fullstack4j-spring-boot-starter` | `wicket-spring-boot-starter` (Wicket, `@SpringBean`, Spring MVC, embedded Tomcat, and the fit to Spring Security when you have it), `wicket-core` and `wicket-extensions`, `spring-modulith-starter-core`, and [`WicketMounts`](#each-component-mounts-its-pages) |
-| `fullstack4j-spring-boot-starter-test` | `wicket-spring-boot-starter-test` (`WicketTester`, `@WicketTest`, Spring Boot's test starter), [wicket-testkit](https://github.com/danielbartl/wicket-testkit), `spring-modulith-starter-test` (ArchUnit included), `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, [Taikai](https://github.com/enofex/taikai), [`MongoDbReplicaSetConfiguration`, `PostgreSqlConfiguration`](#databases-in-tests-and-while-developing) and [`Fullstack4jRules`](#the-fullstack4j-rules) |
+| `fullstack4j-spring-boot-starter-test` | `wicket-spring-boot-starter-test` (`WicketTester`, `@WicketTest`, Spring Boot's test starter), [wicket-testkit](https://github.com/danielbartl/wicket-testkit), `spring-modulith-starter-test` (ArchUnit included), `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, [Taikai](https://github.com/enofex/taikai), [`MongoDbReplicaSetConfiguration`, `PostgreSqlConfiguration`](#databases-in-tests-and-while-developing), [`Fullstack4jRules`](#the-fullstack4j-rules), [Datafaker with a `Faker` bean, `SampleClock` and `SignedInAs`](#sample-data), the [sketch toolbar](#sketching-the-interface-first) and [the system document](#the-system-document) |
 
 ### Spring Security
 
@@ -286,6 +287,8 @@ class ArchitectureTests {
 | Wicket components carry no Spring annotations such as `@Component`, `@Transactional`, `@Async` or `@EventListener` | Spring never proxies a component, so the annotations do nothing |
 | No class is named `*Service`, `*Impl`, `*Manager`, `*Creator`, `*Control` or `*Dto` | A facade is named after what it holds (`Orders`), a record after what it is |
 | No `@Autowired` fields, and no bean calls its own `@Transactional`, `@Async` or listener methods | Constructor injection; a call to itself bypasses Spring's proxy |
+| Every public method of a boundary's facade has a caller in the application | A facade offers what its pages, listeners and tools use. An operation nobody calls lacks its page, or the spec promises something nobody asked for. Listeners, schedules, MCP tools, web endpoints and overridden methods are entry points and need no caller |
+| Main code doesn't use Datafaker | Sample data belongs to tests, and Datafaker isn't shipped |
 | No test is `@Disabled` | A switched-off test still names its requirement, so the spec would look tested |
 
 A component whose boundary holds the layout every page extends, and the pieces pages share, is the one exception:
@@ -309,6 +312,130 @@ Fullstack4jRules.builder(ShopApplication.class)
     .build()
     .checkAll();
 ```
+
+## Sketching the Interface First
+
+*Since 0.8.0.* Build the screens before the logic ([Getting Real](https://basecamp.com/gettingreal/09.1-interface-first)):
+a sketch is real boundary code, the pages, their markup, the records they show and a facade with the methods the real
+one will have, but keeping its records in memory. People click through it in Shadwick's hand-drawn skin before
+anyone writes the logic; once the screens are right, the facade's body is replaced and the pages stay.
+
+```java
+// sketch: keeps the visits in memory until the component is applied
+@Component
+public class Visits {
+
+    private final Map<Long, Visit> visits = new ConcurrentHashMap<>();
+
+    public List<Visit> upcoming() { … }
+
+    @PreAuthorize("hasRole('VET')")
+    public Visit book(String patient, String reason) { … }
+}
+```
+
+The skin is the application's choice: `Shadwick.install(this).setSkin(Skin.SKETCH)`, read from a property such as
+`app.skin=sketch`. The rules hold from the first sketch: pages reach data only through the facade, and every facade
+method needs a caller.
+
+`SketchToolbar`, a test configuration, adds a small bar to every page: it shows which sample data runs, and signs in
+as each persona with one click (Spring Security's `UserDetailsService` loads them). Import it with the sample data
+into the application that `./mvnw spring-boot:test-run` starts, never into tests:
+
+```java
+public class TestApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.from(ClinicApplication::main).with(SampleData.class, SketchToolbar.class).run(args);
+    }
+}
+```
+
+The application names its personas in a `Personas` bean, usually in its `SampleData`:
+`personas.add("Vet", "vet@clinic.example")`.
+
+## Sample Data
+
+*Since 0.8.0.* The test starter brings [Datafaker](https://www.datafaker.net) and a `Faker` bean. It stays in
+test code, so it never ships, and the rules fail if main code uses it.
+
+| Property | Default | |
+|---|---|---|
+| `fullstack4j.faker.seed` | `42` | The same seed gives the same data, and the same screenshots, on every run |
+| `fullstack4j.faker.locale` | `en` | The language of Datafaker's own words |
+
+The bean also reads every `src/test/resources/faker/*.yml`, the application's own words, for the language of the
+file's top-level key; English words also serve a Faker in another language:
+
+```yaml
+en:
+  faker:
+    clinic:
+      reason: ["Vaccination", "Limping on the left paw", "Annual check-up"]
+```
+
+```java
+faker.resolve("clinic.reason")
+```
+
+Sample data is created through the facades, as people would create it, by an `ApplicationRunner` in a test
+configuration, with two helpers:
+
+- `SignedInAs` runs a call as a user, so the facades' `@PreAuthorize` checks hold: `signedInAs.run("vet@clinic.example", () -> visits.book(…))`.
+- `SampleClock`, a `Clock` to declare as `@Primary`, moves forward while the data is created (`startAt`, `advance`)
+  and follows the real time afterwards (`live()`), so records get believable dates.
+
+Tests that prove a requirement keep literal values; Datafaker is for the data around them.
+
+## The System Document
+
+*Since 0.8.0.* `./mvnw verify -Dfullstack4j.docs` writes a static site about the application to
+`target/fullstack4j-docs`, for the people who decide what it does, those who build it and those who keep its
+architecture. It is built from what the project already holds:
+
+- the system brief and the capability briefs in `docs/briefs`;
+- the root package's system doc, and each component's spec in its `package-info.java`;
+- the tests of the run: a requirement is proved when a test whose display name starts with its id passes, in the
+  component's package;
+- Spring Modulith's model: which components use which, and their events;
+- the screenshots, when the application has the screenshot add-on.
+
+| Page | Shows |
+|---|---|
+| `index.html` | The mission, the capabilities with their status (planned, sketched, no spec, specified, built), how the components depend on each other, the actors and the glossary |
+| One per component | What it does (screens, requirements, each proved, failing or not tested), how it fits (uses, used by, events, entities), and for developers (operations, classes, the briefs) |
+| `architecture.html` | The stack, interactions, invariants, decisions, a dependency matrix, who may open which page, and the rules |
+| `gaps.html` | Planned capabilities, sketches without a spec, code without a spec, requirements without a passing test, the briefs' open issues |
+
+Before the implementation, the document shows each capability from its brief and its sketch's screenshots;
+afterwards, it is a snapshot of the application. It needs nothing but the test starter: the listener that writes it
+registers itself with JUnit and only runs when the property is set.
+
+**Screenshots** are an add-on: add `com.microsoft.playwright:playwright` in test scope, whose version the BOM
+manages, install its browser once (`mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI
+-Dexec.args="install chromium"`), and write one test that takes the tour:
+
+```java
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+@Import({ SampleData.class, SketchToolbar.class })
+@EnabledIfSystemProperty(named = "fullstack4j.docs", matches = ".*")
+class ScreenTourTests {
+
+    @Test
+    void givenTheSampleData_whenEveryPageIsVisited_thenEachPersonaHasItsScreenshots(
+            @Autowired WebApplication application, @Autowired Personas personas, @LocalServerPort int port) {
+        ScreenTour.of(application, "http://localhost:" + port)
+            .personas(personas)
+            .stop("Vet", "/visits/1", "A visit")
+            .take();
+    }
+}
+```
+
+The tour signs in as a visitor and as each persona through the sketch toolbar's sign-in, visits every page mounted
+without parameters and the stops you name, and records what each persona got, which the document shows as an
+access matrix. A stop may also act on the page before the screenshot, to show a form with its errors, say. For the
+blank slates, run a second tour class with `fullstack4j.sample-data=empty`.
 
 ---
 
@@ -338,6 +465,8 @@ depending on nothing but the starters and their add-ons.
   component to another through MongoDB, and mounts each component's pages.
 - `jpa-and-shadwick` does the same on PostgreSQL with Shadwick.
 - `fresh-project`, a freshly generated project without add-ons, has to start and pass the rules.
+- `sketch` is a sketch on Shadwick without persistence: an in-memory facade, sample data from the `Faker` bean,
+  the toolbar's sign-in, and the system document, written by `verify -Dfullstack4j.docs`.
 - `rule-violations` breaks each rule once and has to fail with exactly those violations.
 
 All of them run `ApplicationModules.verify()` and the fullstack4j rules, and fail the build if two Wicket artifacts

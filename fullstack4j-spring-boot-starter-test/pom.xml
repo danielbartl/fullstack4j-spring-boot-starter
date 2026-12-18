@@ -59,6 +59,25 @@
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers-junit-jupiter</artifactId>
 		</dependency>
+		<!-- Sample data: the Faker bean, for sketches, screenshots and the development database -->
+		<dependency>
+			<groupId>net.datafaker</groupId>
+			<artifactId>datafaker</artifactId>
+		</dependency>
+		<!-- The system document: records each test's outcome at the end of the run, and renders the
+		     briefs and specs, which are Markdown -->
+		<dependency>
+			<groupId>org.junit.platform</groupId>
+			<artifactId>junit-platform-launcher</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.commonmark</groupId>
+			<artifactId>commonmark</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.commonmark</groupId>
+			<artifactId>commonmark-ext-gfm-tables</artifactId>
+		</dependency>
 		<!-- Runs the fullstack4j rules, next to a few of its own, in one report -->
 		<dependency>
 			<groupId>com.enofex</groupId>
@@ -76,6 +95,26 @@
 		<dependency>
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers-postgresql</artifactId>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- The screenshot add-on, optional: an application adds it to get screenshots in its system
+		     document, and ScreenTour works -->
+		<dependency>
+			<groupId>com.microsoft.playwright</groupId>
+			<artifactId>playwright</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<!-- Spring Security, optional: with it, the sketch toolbar signs in as the sample personas and
+		     SampleUsers runs sample work as one of them -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-config</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-web</artifactId>
 			<optional>true</optional>
 		</dependency>
 
