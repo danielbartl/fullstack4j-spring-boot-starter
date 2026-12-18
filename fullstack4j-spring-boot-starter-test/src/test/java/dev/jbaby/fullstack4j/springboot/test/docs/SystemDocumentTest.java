@@ -117,6 +117,32 @@ class SystemDocumentTest {
 			.contains("Code without a spec", "<a href=\"stock.html\">Stock</a>");
 	}
 
+	@Test
+	void givenAComponentWithOnlyItsPlaceInTheAppMap_whenTheDocumentIsWritten_thenItIsStillPlanned() throws IOException {
+		// given billing's page saying what it will show
+		Path billing = this.project.resolve("src/main/java/com/acme/shop/billing/package-info.java");
+		Files.createDirectories(billing.getParent());
+		Files.writeString(billing, """
+				/// # Billing
+				/// > Planned: every shipped order gets an invoice
+				package com.acme.shop.billing;
+				""");
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		Path document = this.project.resolve(SystemDocument.DIRECTORY);
+		assertThat(Files.readString(document.resolve("billing.html"))).contains("chip planned",
+				"<code>/fullstack4j sketch billing</code>")
+			.doesNotContain("Planned: every shipped");
+		assertThat(Files.readString(document.resolve("gaps.html")).split("<h2>")).filteredOn(
+				(section) -> section.startsWith("Planned capabilities"))
+			.singleElement()
+			.asString()
+			.contains("<a href=\"billing.html\">Billing</a>");
+	}
+
 	private static Outcome passed(String name) {
 		return new Outcome("com.acme.shop.ordering.OrdersTests", name, name, Outcome.Status.PASSED);
 	}

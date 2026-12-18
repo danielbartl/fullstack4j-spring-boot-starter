@@ -79,7 +79,8 @@ public class SketchToolbar {
 	}
 
 	private static void render(IHeaderResponse response, List<Personas.Persona> personas, String data) {
-		response.render(CssHeaderItem.forCSS(CSS, "fullstack4j-sketch-toolbar"));
+		// an id of its own: the script below adds the bar only while nothing has the bar's id
+		response.render(CssHeaderItem.forCSS(CSS, "fullstack4j-sketch-toolbar-style"));
 		String current = currentUsername();
 		StringBuilder links = new StringBuilder(link(-1, "Visitor", current == null));
 		for (int index = 0; index < personas.size(); index++) {

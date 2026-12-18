@@ -205,9 +205,12 @@ public final class SystemDocument {
 		html.append(screensOf(component.name, "h3"));
 		List<Group> groups = component.requirements();
 		if (groups.isEmpty()) {
-			html.append(component.exists() ? "<p class=\"note\">No requirements are specified yet. "
-					+ "<code>/fullstack4j new " + component.name + "</code> declares them.</p>"
-					: "<p class=\"note\">Planned: there is no code yet.</p>");
+			html.append(!component.exists() ? "<p class=\"note\">Planned: there is no code yet.</p>"
+					: isPlanned(component)
+							? "<p class=\"note\">Planned: there is only a page saying what will come. "
+									+ "<code>/fullstack4j sketch " + component.name + "</code> builds its screens.</p>"
+							: "<p class=\"note\">No requirements are specified yet. <code>/fullstack4j new "
+									+ component.name + "</code> declares them.</p>");
 		}
 		else {
 			html.append("<h3>What it promises</h3>");
@@ -519,6 +522,10 @@ public final class SystemDocument {
 		}
 		Progress progress = progress(component);
 		if (progress.total() == 0) {
+			// the app map marks a component that has only a page saying what it will show
+			if (isPlanned(component)) {
+				return Status.PLANNED;
+			}
 			// the sketch mode marks a sketch's spec; other code without requirements has no spec
 			return isSketch(component) ? Status.SKETCHED : Status.NO_SPEC;
 		}
@@ -527,6 +534,10 @@ public final class SystemDocument {
 
 	private static boolean isSketch(Component component) {
 		return component.spec.quote().toLowerCase(Locale.ROOT).startsWith("sketch");
+	}
+
+	private static boolean isPlanned(Component component) {
+		return component.spec.quote().toLowerCase(Locale.ROOT).startsWith("planned");
 	}
 
 	private Progress progress(Component component) {
@@ -584,7 +595,7 @@ public final class SystemDocument {
 
 	private String purpose(Component component) {
 		String quote = component.spec.quote();
-		if (!quote.isEmpty() && !isSketch(component)) {
+		if (!quote.isEmpty() && !isSketch(component) && !isPlanned(component)) {
 			return quote;
 		}
 		if (quote.isEmpty()) {

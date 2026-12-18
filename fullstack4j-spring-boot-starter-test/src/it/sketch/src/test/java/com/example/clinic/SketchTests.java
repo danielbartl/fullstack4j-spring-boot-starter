@@ -34,7 +34,10 @@ class SketchTests {
 
 		// then
 		assertThat(page).hasStatusOk().bodyText().containsAnyOf("Vaccination", "Limping on the left paw",
-				"Annual check-up", "Dental cleaning").contains("fullstack4j-sketch-toolbar");
+				"Annual check-up", "Dental cleaning")
+			.contains("bar.id = 'fullstack4j-sketch-toolbar'")
+			// the script adds the bar only while nothing on the page has its id
+			.doesNotContain("id=\"fullstack4j-sketch-toolbar\"");
 	}
 
 	@Test
