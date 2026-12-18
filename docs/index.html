@@ -510,7 +510,7 @@
 			<div class="section-head">
 				<div class="kicker">Get started</div>
 				<h2>From an empty directory to events between components.</h2>
-				<p>You need JDK 21 or later, and a running Docker for the database.</p>
+				<p>You need JDK 25 or later, and a running Docker for the database.</p>
 			</div>
 
 			<div class="steps">
@@ -805,8 +805,8 @@ class InvoicesTests {
 			<div class="aside">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
 				<p>
-					<strong>Moving from 0.7?</strong> 0.8.0 makes MongoDB and Wicket Oat add-ons, moves to Wicket 11,
-					Java 21 and Spring Boot 4.2, and replaces slices with business components. Import the BOM, add
+					<strong>Moving from 0.7?</strong> 0.8.0 makes MongoDB and Wicket Oat add-ons, moves to Java 25,
+					Wicket 11 and Spring Boot 4.2, and replaces slices with business components. Import the BOM, add
 					<a href="#add-ons">your add-ons</a>, and move each slice&rsquo;s <code>internal</code> classes
 					into <code>boundary</code>, <code>control</code> and <code>entity</code>. The
 					<a href="https://github.com/danielbartl/fullstack4j-spring-boot-starter#moving-from-07">README</a>
@@ -992,7 +992,7 @@ class InvoicesTests {
 			<div class="compat">
 				<div class="card"><div class="label">Starter</div><div class="value">0.8.x</div></div>
 				<div class="card"><div class="label">Spring Boot</div><div class="value">4.2</div></div>
-				<div class="card"><div class="label">Java</div><div class="value">21 or later</div></div>
+				<div class="card"><div class="label">Java</div><div class="value">25 or later</div></div>
 				<div class="card"><div class="label">Apache Wicket</div><div class="value">11.1</div></div>
 				<div class="card"><div class="label">Spring Modulith</div><div class="value">2.2</div></div>
 				<div class="card"><div class="label">Taikai</div><div class="value">3.1</div></div>
@@ -1002,7 +1002,8 @@ class InvoicesTests {
 			</div>
 			<p class="note">
 				Wicket arrives through the <a href="https://danielbartl.github.io/wicket-spring-boot-starter/#compatibility">Wicket Spring Boot Starter</a>.
-				An application on 0.8.0 builds and passes its tests on Java 21, 25, 26 and 27. Earlier releases
+				An application on 0.8.0 builds and passes its tests on Java 25, 26 and 27. It needs 25 because a
+				component&rsquo;s spec is Markdown Javadoc. Earlier releases
 				are in the <a href="https://github.com/danielbartl/fullstack4j-spring-boot-starter#compatibility-matrix">compatibility matrix</a>.
 			</p>
 		</div>
