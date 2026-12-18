@@ -17,9 +17,9 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>fullstack4j Spring Boot Starter</title>
-	<meta name="description" content="The fullstack4j stack in two dependencies: Apache Wicket with Wicket Oat, Spring Modulith and MongoDB at versions that work together on Spring Boot 4.1, plus a test starter with a MongoDB replica set from Testcontainers and the fullstack4j architecture rules.">
+	<meta name="description" content="The fullstack4j stack on Spring Boot 4.2: Apache Wicket and Spring Modulith, with MongoDB or JPA and Wicket Oat or Shadwick as add-ons, at versions that work together. Plus a test starter with databases from Testcontainers, the fullstack4j architecture rules, sketches and a system document.">
 	<meta property="og:title" content="fullstack4j Spring Boot Starter">
-	<meta property="og:description" content="The fullstack4j stack, in two dependencies.">
+	<meta property="og:description" content="The fullstack4j stack, with the add-ons you pick.">
 	<meta property="og:image" content="https://fullstack4j.dev/assets/og.png">
 	<link rel="icon" type="image/svg+xml" href="logo.svg">
 	<style>
@@ -142,7 +142,7 @@
 		.theme-toggle:hover { color: var(--text); }
 		.theme-toggle svg { width: 18px; height: 18px; }
 
-		@media (max-width: 760px) {
+		@media (max-width: 960px) {
 			.nav-links a:not(.keep) { display: none; }
 			.nav .wrap { gap: 12px; }
 		}
@@ -383,6 +383,7 @@
 			<a href="#get-started">Get started</a>
 			<a href="#inside">What&rsquo;s inside</a>
 			<a href="#testing">Testing</a>
+			<a href="#sketching">Sketches</a>
 			<a href="#console">Dev console</a>
 			<a href="#compatibility">Compatibility</a>
 			<a class="keep" href="https://github.com/danielbartl/fullstack4j-spring-boot-starter">GitHub</a>
@@ -399,13 +400,13 @@
 	<div class="hero" id="top">
 		<div class="wrap hero-grid">
 			<div>
-				<span class="eyebrow"><span class="dot"></span>Wicket 10 &middot; Spring Modulith 2.1 &middot; MongoDB &middot; Spring Boot 4.1</span>
-				<h1>The fullstack4j stack, <span class="accent">in two dependencies.</span></h1>
+				<span class="eyebrow"><span class="dot"></span>Wicket 11 &middot; Spring Modulith 2.2 &middot; Spring Boot 4.2</span>
+				<h1>The fullstack4j stack, <span class="accent">with the add-ons you pick.</span></h1>
 				<p class="lead">
-					Apache Wicket with Wicket Oat, Spring Modulith and MongoDB, at versions that work together.
-					The test starter next to it brings <code>@WicketTest</code> with wicket-testkit, Spring
-					Modulith&rsquo;s test support, a MongoDB that Spring Modulith can actually run on, and the rules that keep the
-					application in shape as it grows.
+					Apache Wicket and Spring Modulith, at versions that work together. Add MongoDB or JPA, and
+					Wicket Oat or Shadwick. The test starter next to it brings <code>@WicketTest</code> with
+					wicket-testkit, a database that Spring Modulith can actually run on, and the rules that keep
+					the application in shape as it grows.
 				</p>
 				<div class="cta">
 					<a class="btn btn-primary" href="#get-started">
@@ -419,25 +420,36 @@
 				</div>
 				<div class="hero-meta">
 					<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>One Wicket version</span>
-					<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Events on MongoDB, out of the box</span>
-					<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>A replica set for tests</span>
+					<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>MongoDB or JPA</span>
+					<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>From sketch to system document</span>
 				</div>
 			</div>
 
 			<div class="code">
 				<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">pom.xml</span><button class="copy" type="button">Copy</button></div>
-<pre><code data-lang="xml">&lt;dependency&gt;
-  &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
-  &lt;artifactId&gt;fullstack4j-spring-boot-starter&lt;/artifactId&gt;
-  &lt;version&gt;0.7.0&lt;/version&gt;
-&lt;/dependency&gt;
+<pre><code data-lang="xml">&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
+      &lt;artifactId&gt;fullstack4j-dependencies&lt;/artifactId&gt;
+      &lt;version&gt;0.8.0&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
 
-&lt;dependency&gt;
-  &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
-  &lt;artifactId&gt;fullstack4j-spring-boot-starter-test&lt;/artifactId&gt;
-  &lt;version&gt;0.7.0&lt;/version&gt;
-  &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;</code></pre>
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
+    &lt;artifactId&gt;fullstack4j-spring-boot-starter&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
+    &lt;artifactId&gt;fullstack4j-spring-boot-starter-test&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
 			</div>
 		</div>
 	</div>
@@ -447,35 +459,36 @@
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Why this starter</div>
-				<h2>A dozen dependencies and two traps, settled once.</h2>
+				<h2>A dozen dependencies and three traps, settled once.</h2>
 				<p>
-					A fullstack4j application builds every feature as one Spring Modulith module that holds its
-					Wicket pages, its use cases, its MongoDB documents and its events. Putting that stack
-					together by hand takes about a dozen dependencies, and two of the steps fail in ways that
-					are hard to trace back: an older Wicket that can slip in through Wicket Oat, and Spring
-					Modulith&rsquo;s events failing on MongoDB&rsquo;s defaults.
+					A fullstack4j application builds every feature as one business component: a Spring Modulith
+					module in Adam Bien&rsquo;s <a href="https://airails.dev">boundary-control-entity</a> shape,
+					holding its Wicket pages, its logic, its persistent types and its events. Putting that stack
+					together by hand takes about a dozen dependencies, and three of the steps fail in ways that
+					are hard to trace back: an older Wicket that slips in through a component library, Spring
+					Modulith&rsquo;s events failing on MongoDB&rsquo;s defaults, and an application class that
+					has to see every component&rsquo;s pages to mount them.
 				</p>
 				<p>
-					These starters settle both once. They hold no logic of their own beyond one default
-					property and one test configuration, so everything past that point is ordinary Wicket,
-					Spring Modulith and Spring Data MongoDB.
+					These starters settle all three once. They hold little of their own, so everything past that
+					point is ordinary Wicket, Spring Modulith and Spring Data.
 				</p>
 			</div>
 			<div class="why">
 				<div class="card">
-					<div class="num">2</div>
-					<h3>Dependencies</h3>
-					<p>Instead of about a dozen, plus two <code>dependencyManagement</code> entries and their version properties.</p>
+					<div class="num">1</div>
+					<h3>BOM to import</h3>
+					<p><code>fullstack4j-dependencies</code> pins the starters, Spring Modulith, Wicket and every add-on. Nothing else needs a version.</p>
 				</div>
 				<div class="card">
 					<div class="num">1</div>
 					<h3>Wicket version</h3>
-					<p>Wicket Oat can bring an older Wicket with it. The starter keeps every Wicket artifact on the same version.</p>
+					<p>Wicket Oat and Shadwick are built against a Wicket of their own. The BOM keeps every Wicket artifact on the same version.</p>
 				</div>
 				<div class="card">
 					<div class="num">0</div>
-					<h3>Settings to add</h3>
-					<p>The UUID representation Spring Modulith needs, and a MongoDB replica set for tests and development, come with it.</p>
+					<h3>Settings for events</h3>
+					<p>The UUID representation Spring Modulith needs on MongoDB, and a replica set for tests and development, come with it.</p>
 				</div>
 			</div>
 			<div class="aside">
@@ -496,8 +509,8 @@
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Get started</div>
-				<h2>From an empty directory to events between modules.</h2>
-				<p>You need JDK 17 to 25 and a running Docker for the database.</p>
+				<h2>From an empty directory to events between components.</h2>
+				<p>You need JDK 21 or later, and a running Docker for the database.</p>
 			</div>
 
 			<div class="steps">
@@ -506,34 +519,36 @@
 						<h3>Generate a project</h3>
 						<p>
 							Tick <strong>fullstack4j</strong> on <a href="https://start.fullstack4j.dev">start.fullstack4j.dev</a>,
-							or ask it from the command line. The pom gets the two starters, and the test
-							sources a <code>TestShopApplication</code> and a first test that already use a
-							MongoDB replica set.
+							with one database, Spring Data MongoDB or Spring Data JPA, and one UI library, Wicket Oat
+							or Shadwick. Or ask it from the command line.
 						</p>
 						<p>
-							No need to tick Wicket, MongoDB, Spring Modulith or Testcontainers as well: the
-							starters bring all four. Prefer an existing Spring Boot 4.1 project? Add
-							<a href="#top">the two dependencies</a> at the top of this page.
+							No need to tick Wicket, Spring Modulith or Testcontainers as well. The project comes with
+							a start page, <code>ArchitectureTests</code> and a <code>TestShopApplication</code>.
+							Prefer an existing Spring Boot 4.2 project? Add <a href="#top">the BOM and the
+							starters</a> at the top of this page, and <a href="#add-ons">the add-ons</a>.
 						</p>
 					</div>
 					<div class="code">
 						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">Terminal</span><button class="copy" type="button">Copy</button></div>
 <pre><code data-lang="bash">mkdir shop &amp;&amp; cd shop
 curl https://start.fullstack4j.dev/starter.zip -o shop.zip \
-     -d dependencies=fullstack4j -d javaVersion=25 \
-     -d groupId=com.acme -d artifactId=shop -d name=shop -d packageName=com.acme.shop
+     -d dependencies=fullstack4j,data-mongodb,wicket-oat \
+     -d javaVersion=25 -d groupId=com.acme -d artifactId=shop \
+     -d name=shop -d packageName=com.acme.shop
 unzip shop.zip</code></pre>
 					</div>
 				</div>
 
 				<div class="step">
 					<div class="step-text">
-						<h3>Run it on a throwaway MongoDB</h3>
+						<h3>Run it on a throwaway database</h3>
 						<p>
 							<code>TestShopApplication</code> starts the application from the test classpath with
 							<code>MongoDbReplicaSetConfiguration</code>: <code>mongo:8.0</code> in Docker, as a
 							replica set, connected through <code>@ServiceConnection</code>. Nothing of it
-							reaches the jar you deploy.
+							reaches the jar you deploy. With JPA, it is <code>PostgreSqlConfiguration</code> and
+							<code>postgres:18</code>.
 						</p>
 						<div class="result">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -555,32 +570,38 @@ unzip shop.zip</code></pre>
 
 				<div class="step">
 					<div class="step-text">
-						<h3>Connect modules with events</h3>
+						<h3>Connect components with events</h3>
 						<p>
-							One module publishes an event inside its transaction, another reacts to it in a
+							One component publishes an event inside its transaction, another reacts to it in a
 							transaction of its own. Spring Modulith&rsquo;s event publication registry keeps
-							the event in MongoDB until the listener is done.
+							the event in your database until the listener is done.
 						</p>
 						<div class="result">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-							<span>No UUID setting and no replica-set setup: both come with the starters.</span>
+							<span>On MongoDB, the UUID setting and the replica set come with the starters.</span>
 						</div>
 					</div>
 					<div class="code">
-						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">billing/internal/InvoiceRaiser.java</span><button class="copy" type="button">Copy</button></div>
+						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">billing/boundary/Invoices.java</span><button class="copy" type="button">Copy</button></div>
 <pre><code data-lang="java">@Component
-class InvoiceRaiser {
+@Transactional
+public class Invoices {
 
-    private final InvoiceRepository invoices;
+    private final InvoiceRepository repository;
 
-    InvoiceRaiser(InvoiceRepository invoices) {
-        this.invoices = invoices;
+    Invoices(InvoiceRepository repository) {
+        this.repository = repository;
     }
 
     @ApplicationModuleListener
-    void on(OrderPlaced order) {
-        invoices.save(new Invoice(null,
-                order.customer(), order.amount()));
+    public void on(OrderShipped event) {
+        if (!repository.existsByOrderId(event.orderId())) {
+            repository.save(Invoice.raise(event.orderId()));
+        }
+    }
+
+    public List&lt;Invoice&gt; all() {
+        return repository.findAll();
     }
 }</code></pre>
 					</div>
@@ -595,51 +616,69 @@ class InvoiceRaiser {
 			<div class="section-head">
 				<div class="kicker">What&rsquo;s inside</div>
 				<h2>The whole stack, at versions that work together.</h2>
-				<p>Every library arrives at the version the others were tested with. The starters add one default and one test configuration, and nothing else.</p>
+				<p>Every library arrives at the version the others were tested with. The database and the UI library are add-ons, so you only get what you use.</p>
 			</div>
 			<div class="features">
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div>
 					<h3>Wicket on Spring Boot</h3>
-					<p>The <a href="https://danielbartl.github.io/wicket-spring-boot-starter/">Wicket Spring Boot Starter</a>: the Wicket filter, <code>@SpringBean</code> injection, Spring MVC and an embedded Tomcat.</p>
+					<p>The <a href="https://danielbartl.github.io/wicket-spring-boot-starter/">Wicket Spring Boot Starter</a>: the Wicket filter, <code>@SpringBean</code> injection, Spring MVC, an embedded Tomcat, and the fit to Spring Security when you have it.</p>
 				</div>
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-					<h3>Wicket Oat</h3>
-					<p><a href="https://github.com/danielbartl/wicket-oat">Components and themes</a> for the UI: data tables, forms, empty states and toasts, in light and dark.</p>
+					<h3>Wicket Oat or Shadwick</h3>
+					<p>UI components as an add-on: <a href="https://github.com/danielbartl/wicket-oat">Wicket Oat</a>, or <a href="https://shadwick.dev">Shadwick</a>, whose hand-drawn skin also serves for <a href="#sketching">sketches</a>.</p>
 				</div>
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="4" rx="2"/><rect x="3" y="15" width="18" height="4" rx="2"/><rect x="10" y="2" width="4" height="20" rx="2"/></svg></div>
 					<h3>Spring Modulith</h3>
-					<p>Feature modules with boundaries that are checked: <code>verify()</code> fails the build when one module reaches into another&rsquo;s internals.</p>
+					<p>One module per business component, with checked borders: <code>verify()</code> fails the build when one uses what another doesn&rsquo;t expose.</p>
 				</div>
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></div>
-					<h3>Events through MongoDB</h3>
-					<p>Spring Modulith&rsquo;s event publication registry stores every event in MongoDB until its listeners are done.</p>
+					<h3>Each component mounts its pages</h3>
+					<p>A <code>WicketMounts</code> bean in the component says where its pages live, so they stay hidden from the rest of the application.</p>
 				</div>
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
-					<h3>Spring Data MongoDB</h3>
-					<p>Documents and repositories, with the UUID representation Spring Modulith needs <a href="#configuration">already set</a>.</p>
+					<h3>MongoDB or JPA</h3>
+					<p>Persistence as an add-on, through Spring Data. It also keeps every event until its listeners are done.</p>
 				</div>
 				<div class="card feature">
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
 					<h3>One Wicket version</h3>
-					<p>The starter declares <code>wicket-core</code> and <code>wicket-extensions</code> itself, and Maven picks the declaration nearest to your project.</p>
+					<p>The BOM manages every Wicket module, so a component library or WicketStuff can&rsquo;t pull in another one.</p>
 				</div>
 			</div>
 
 			<div class="subhead">
-				<h3>What each starter brings</h3>
-				<p>The test starter brings what start.fullstack4j.dev adds to a project with Wicket, Spring Data MongoDB, Testcontainers and Spring Modulith ticked one by one, plus Taikai for the fullstack4j rules.</p>
+				<h3>What each artifact brings</h3>
+				<p>Import the BOM, then declare the starters and your add-ons without a version.</p>
 			</div>
 			<div class="table-wrap">
 				<table>
-					<thead><tr><th>Starter</th><th>Brings</th></tr></thead>
+					<thead><tr><th>Artifact</th><th>Brings</th></tr></thead>
 					<tbody>
-						<tr><td><code>fullstack4j-spring-boot-starter</code></td><td data-label="Brings" class="desc"><code>wicket-spring-boot-starter</code>, <code>wicket-oat-core</code>, <code>wicket-core</code> and <code>wicket-extensions</code> at one version, <code>spring-boot-starter-data-mongodb</code>, <code>spring-modulith-starter-core</code>, <code>spring-modulith-starter-mongodb</code></td></tr>
-						<tr><td><code>fullstack4j-spring-boot-starter-test</code></td><td data-label="Brings" class="desc"><code>wicket-spring-boot-starter-test</code> (<code>WicketTester</code>, <code>@WicketTest</code>, <a href="https://danielbartl.github.io/wicket-testkit/"><code>wicket-testkit</code></a>, Spring Boot&rsquo;s test starter), <code>spring-boot-starter-data-mongodb-test</code>, <code>spring-modulith-starter-test</code> (ArchUnit included), <code>spring-boot-testcontainers</code>, <code>testcontainers-junit-jupiter</code>, <code>testcontainers-mongodb</code>, <code>taikai</code>, <code>MongoDbReplicaSetConfiguration</code> and <code>Fullstack4jRules</code></td></tr>
+						<tr><td><code>fullstack4j-dependencies</code></td><td data-label="Brings" class="desc">The versions of the starters, Spring Modulith, every Wicket module, wicket-testkit, Taikai and the add-ons, for your <code>dependencyManagement</code></td></tr>
+						<tr><td><code>fullstack4j-spring-boot-starter</code></td><td data-label="Brings" class="desc"><code>wicket-spring-boot-starter</code>, <code>wicket-core</code> and <code>wicket-extensions</code>, <code>spring-modulith-starter-core</code>, and <code>WicketMounts</code></td></tr>
+						<tr><td><code>fullstack4j-spring-boot-starter-test</code></td><td data-label="Brings" class="desc"><code>wicket-spring-boot-starter-test</code> (<code>WicketTester</code>, <code>@WicketTest</code>, Spring Boot&rsquo;s test starter), <a href="https://danielbartl.github.io/wicket-testkit/"><code>wicket-testkit</code></a>, <code>spring-modulith-starter-test</code> (ArchUnit included), <code>spring-boot-testcontainers</code>, <code>testcontainers-junit-jupiter</code>, Taikai, Datafaker, <code>MongoDbReplicaSetConfiguration</code>, <code>PostgreSqlConfiguration</code>, <code>Fullstack4jRules</code>, the sketch toolbar and the system document</td></tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="subhead" id="add-ons">
+				<h3>The add-ons</h3>
+				<p>Pick one database and, if you like, one UI library; start.fullstack4j.dev adds the dependencies of both for you. Screenshots are optional.</p>
+			</div>
+			<div class="table-wrap">
+				<table>
+					<thead><tr><th>Add-on</th><th>Dependencies</th><th>In test scope</th></tr></thead>
+					<tbody>
+						<tr><td>MongoDB</td><td data-label="Dependencies" class="desc"><code>spring-boot-starter-data-mongodb</code>, <code>spring-modulith-starter-mongodb</code></td><td data-label="In test scope" class="desc"><code>testcontainers-mongodb</code></td></tr>
+						<tr><td>JPA</td><td data-label="Dependencies" class="desc"><code>spring-boot-starter-data-jpa</code>, <code>spring-modulith-starter-jpa</code>, and a JDBC driver such as <code>postgresql</code></td><td data-label="In test scope" class="desc"><code>testcontainers-postgresql</code></td></tr>
+						<tr><td>Wicket Oat</td><td data-label="Dependencies" class="desc"><code>dev.jbaby:wicket-oat-core</code></td><td data-label="In test scope" class="desc">&ndash;</td></tr>
+						<tr><td>Shadwick</td><td data-label="Dependencies" class="desc"><code>dev.jbaby:shadwick</code></td><td data-label="In test scope" class="desc">&ndash;</td></tr>
+						<tr><td>Screenshots</td><td data-label="Dependencies" class="desc">&ndash;</td><td data-label="In test scope" class="desc"><code>com.microsoft.playwright:playwright</code></td></tr>
 					</tbody>
 				</table>
 			</div>
@@ -651,16 +690,18 @@ class InvoiceRaiser {
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Testing</div>
-				<h2>A real MongoDB in every test, and events that actually run.</h2>
+				<h2>A real database in every test, and events that actually run.</h2>
 				<p>
 					Spring Modulith runs every <code>@ApplicationModuleListener</code> in a transaction, and
 					MongoDB only supports transactions on a replica set. A plain Testcontainers MongoDB is a
 					single node, on which the first event fails. <code>MongoDbReplicaSetConfiguration</code>
-					starts <code>mongo:8.0</code> as a replica set instead. Import it wherever a test touches
-					MongoDB.
+					starts <code>mongo:8.0</code> as a replica set instead. With JPA,
+					<code>PostgreSqlConfiguration</code> starts <code>postgres:18</code>. Import the one for your
+					add-on wherever a test touches the database.
 				</p>
 				<p>
-					To run another image, set <code>FULLSTACK4J_TEST_MONGODB_IMAGE</code> (since 0.4.0). On
+					To run another image, set <code>FULLSTACK4J_TEST_MONGODB_IMAGE</code> or
+					<code>FULLSTACK4J_TEST_POSTGRESQL_IMAGE</code>. On
 					Linux kernels 6.19 to 7.0.13, which MongoDB 8 refuses to start on, <code>mongo:7.0</code>
 					runs until the kernel is updated.
 				</p>
@@ -669,7 +710,7 @@ class InvoiceRaiser {
 			<div class="guides">
 				<div class="card guide">
 					<div>
-						<h3>Test pages against MongoDB</h3>
+						<h3>Test pages against the database</h3>
 						<p>
 							<code>@WicketTest</code> starts your application without a servlet container and hands
 							every test a <code>WicketTester</code> with <code>@SpringBean</code> injection, and a
@@ -689,7 +730,7 @@ class InvoicesPageTests {
         tester.startPage(InvoicesPage.class);
 
         kit.assertVisible(locate(OatEmptyState.class));
-        tester.assertContains("No invoices yet");
+        kit.assertText("No invoices yet");
     }
 }</code></pre>
 					</div>
@@ -697,9 +738,9 @@ class InvoicesPageTests {
 
 				<div class="card guide">
 					<div>
-						<h3>Test a module and its events</h3>
+						<h3>Test a component and its events</h3>
 						<p>
-							<code>@ApplicationModuleTest</code> starts only the module under test. A
+							<code>@ApplicationModuleTest</code> starts only the component under test. A
 							<code>Scenario</code> publishes an event and waits until the listener has changed
 							the state you are interested in.
 						</p>
@@ -710,16 +751,16 @@ class InvoicesPageTests {
 @Import(MongoDbReplicaSetConfiguration.class)
 class InvoicesTests {
 
-    @Autowired InvoiceRepository invoices;
+    @Autowired Invoices invoices;
 
     @Test
-    void placedOrderGetsAnInvoice(Scenario scenario) {
-        scenario.publish(new OrderPlaced("ACME", 42))
-            .andWaitForStateChange(invoices::findAll,
+    void shippedOrderGetsAnInvoice(Scenario scenario) {
+        scenario.publish(new OrderShipped("order-1"))
+            .andWaitForStateChange(invoices::all,
                 all -&gt; !all.isEmpty())
             .andVerify(all -&gt; assertThat(all)
-                .extracting(Invoice::customer)
-                .containsExactly("ACME"));
+                .extracting(Invoice::orderId)
+                .containsExactly("order-1"));
     }
 }</code></pre>
 					</div>
@@ -727,13 +768,14 @@ class InvoicesTests {
 
 				<div class="card guide">
 					<div>
-						<h3>Keep the slices in shape</h3>
+						<h3>Keep the components in shape</h3>
 						<p>
-							Spring Modulith&rsquo;s <code>verify()</code> checks that no module uses another
-							module&rsquo;s internals and that there are no cycles between modules.
-							<code>Fullstack4jRules</code> (since 0.3.0) checks the rest with Taikai: how slices are
-							named, what a slice&rsquo;s public package holds, where documents live, how events
-							travel, what Wicket components hold, and that no test is switched off.
+							Spring Modulith&rsquo;s <code>verify()</code> checks that no component uses what another
+							doesn&rsquo;t expose and that there are no cycles between them.
+							<code>Fullstack4jRules</code> checks the rest with Taikai: how components are named, what
+							their <code>boundary</code>, <code>control</code> and <code>entity</code> hold, how events
+							travel, what Wicket components keep, that every facade method has a caller, and that no
+							test is switched off.
 						</p>
 						<p>Every violation names its class and lands in one report.</p>
 					</div>
@@ -745,7 +787,7 @@ class InvoicesTests {
         ApplicationModules.of(ShopApplication.class);
 
     @Test
-    void modulesStayOutOfEachOthersInternals() {
+    void componentsUseOnlyWhatOthersExpose() {
         modules.verify();
     }
 
@@ -763,26 +805,91 @@ class InvoicesTests {
 			<div class="aside">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
 				<p>
-					<strong>Moving an older project over?</strong> Replace its Wicket, Wicket Oat, Spring
-					Modulith, MongoDB and Testcontainers dependencies with the two starters, and remove the
-					<code>spring-modulith-bom</code> import and the version properties. Then delete its own
-					<code>TestcontainersConfiguration</code>, which starts a single MongoDB node, and import
-					<code>MongoDbReplicaSetConfiguration</code> wherever that was imported.
+					<strong>Moving from 0.7?</strong> 0.8.0 makes MongoDB and Wicket Oat add-ons, moves to Wicket 11,
+					Java 21 and Spring Boot 4.2, and replaces slices with business components. Import the BOM, add
+					<a href="#add-ons">your add-ons</a>, and move each slice&rsquo;s <code>internal</code> classes
+					into <code>boundary</code>, <code>control</code> and <code>entity</code>. The
+					<a href="https://github.com/danielbartl/fullstack4j-spring-boot-starter#moving-from-07">README</a>
+					lists every step.
 				</p>
 			</div>
 		</div>
 	</section>
 
+	<!-- ============ sketching ============ -->
+	<section class="alt" id="sketching">
+		<div class="wrap">
+			<div class="section-head">
+				<div class="kicker">Sketches and documents &middot; new in 0.8</div>
+				<h2>Click through it first. Document it from what is there.</h2>
+				<p>
+					The test starter also covers what comes before and after the code: screens people can try
+					before anyone writes the logic, and a document of the system that is built from the project
+					itself. The <a href="https://github.com/danielbartl/fullstack4j-skill">fullstack4j skill</a>
+					for Claude Code works with both.
+				</p>
+			</div>
+
+			<div class="guides">
+				<div class="card guide">
+					<div>
+						<h3>Sketch the interface first</h3>
+						<p>
+							A sketch is real code: the pages, and a facade that keeps its records in memory. Once the
+							screens are right, the facade&rsquo;s body is replaced and the pages stay.
+						</p>
+						<p>
+							<code>SketchToolbar</code> adds a bar to every page that signs in as each persona with one
+							click. Sample data comes from Datafaker with a fixed seed, so every run shows the same.
+						</p>
+					</div>
+					<div class="code">
+						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">TestClinicApplication.java</span><button class="copy" type="button">Copy</button></div>
+<pre><code data-lang="java">public class TestClinicApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.from(ClinicApplication::main)
+            .with(SampleData.class, SketchToolbar.class)
+            .run(args);
+    }
+}</code></pre>
+					</div>
+				</div>
+
+				<div class="card guide">
+					<div>
+						<h3>Write the system document</h3>
+						<p>
+							One flag turns the briefs, the specs, the test results and the module structure into a
+							static site: what each component does, which requirements are proved by a passing test, how
+							the components fit together, and what is still missing.
+						</p>
+						<p>
+							With the screenshot add-on, a tour visits every page as each persona, and the document
+							shows the screens and who may open which page.
+						</p>
+					</div>
+					<div class="code">
+						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">Terminal</span><button class="copy" type="button">Copy</button></div>
+<pre><code data-lang="bash">./mvnw verify -Dfullstack4j.docs
+
+# then open target/fullstack4j-docs/index.html</code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<!-- ============ configuration ============ -->
-	<section class="alt" id="configuration">
+	<section id="configuration">
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Configuration</div>
 				<h2>One default, and yours always wins.</h2>
 				<p>
 					Spring Modulith&rsquo;s event publication registry stores UUIDs, which the MongoDB driver
-					refuses to encode until a UUID representation is set. The starter sets it with the lowest
-					precedence of all property sources.
+					refuses to encode until a UUID representation is set. With the MongoDB add-on, the starter sets
+					it with the lowest precedence of all property sources.
 				</p>
 			</div>
 
@@ -807,7 +914,7 @@ class InvoicesTests {
 	</section>
 
 	<!-- ============ dev console ============ -->
-	<section id="console">
+	<section class="alt" id="console">
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Development console &middot; optional</div>
@@ -861,7 +968,7 @@ class InvoicesTests {
 				<li class="card"><strong>An MCP server for agents</strong><span>A local MCP server lets a coding agent look into the running application.</span></li>
 			</ul>
 			<p class="note">
-				Its database panels are built for JDBC databases and don&rsquo;t cover MongoDB. BootUI also
+				Its database panels are built for JDBC databases: they cover the JPA add-on, not MongoDB. BootUI also
 				switches itself on whenever <code>spring-boot-devtools</code> is on the classpath; if you add
 				DevTools, set <code>bootui.enabled=false</code> for your tests.
 			</p>
@@ -869,37 +976,40 @@ class InvoicesTests {
 	</section>
 
 	<!-- ============ compatibility ============ -->
-	<section class="alt" id="compatibility">
+	<section id="compatibility">
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Compatibility</div>
 				<h2>One Spring Boot line per release, tested end to end.</h2>
 				<p>
 					Each Spring Modulith line belongs to one Spring Boot line, so each starter release supports
-					one. An integration test shaped like a freshly generated project, depending on nothing but
-					the two starters, renders a page built from Wicket Oat components, sends an event from one
-					module to another through MongoDB, runs <code>verify()</code>, and fails the build if two
-					Wicket artifacts resolve to different versions.
+					one. Integration tests shaped like freshly generated projects, one on MongoDB with Wicket Oat
+					and one on PostgreSQL with Shadwick, render pages, send an event from one component to
+					another, run <code>verify()</code> and the rules, and fail the build if two Wicket artifacts
+					resolve to different versions.
 				</p>
 			</div>
 			<div class="compat">
-				<div class="card"><div class="label">Starter</div><div class="value">0.7.x</div></div>
-				<div class="card"><div class="label">Spring Boot</div><div class="value">4.1</div></div>
-				<div class="card"><div class="label">Spring Modulith</div><div class="value">2.1</div></div>
-				<div class="card"><div class="label">Apache Wicket</div><div class="value">10.11</div></div>
-				<div class="card"><div class="label">Wicket Oat</div><div class="value">0.6</div></div>
-				<div class="card"><div class="label">Java</div><div class="value">17 to 25</div></div>
+				<div class="card"><div class="label">Starter</div><div class="value">0.8.x</div></div>
+				<div class="card"><div class="label">Spring Boot</div><div class="value">4.2</div></div>
+				<div class="card"><div class="label">Java</div><div class="value">21 or later</div></div>
+				<div class="card"><div class="label">Apache Wicket</div><div class="value">11.1</div></div>
+				<div class="card"><div class="label">Spring Modulith</div><div class="value">2.2</div></div>
+				<div class="card"><div class="label">Taikai</div><div class="value">3.1</div></div>
+				<div class="card"><div class="label">Wicket Oat (add-on)</div><div class="value">0.8</div></div>
+				<div class="card"><div class="label">Shadwick (add-on)</div><div class="value">0.4</div></div>
+				<div class="card"><div class="label">Wicket starter</div><div class="value">0.4</div></div>
 			</div>
 			<p class="note">
-				Wicket arrives through the <a href="https://danielbartl.github.io/wicket-spring-boot-starter/#compatibility">Wicket Spring Boot Starter</a> 0.3.
-				Java 26 and later need Wicket 10.12, which fixes how Wicket creates its
-				<code>@SpringBean</code> proxies there; this starter moves on once the Wicket starter does.
+				Wicket arrives through the <a href="https://danielbartl.github.io/wicket-spring-boot-starter/#compatibility">Wicket Spring Boot Starter</a>.
+				An application on 0.8.0 builds and passes its tests on Java 21, 25, 26 and 27. Earlier releases
+				are in the <a href="https://github.com/danielbartl/fullstack4j-spring-boot-starter#compatibility-matrix">compatibility matrix</a>.
 			</p>
 		</div>
 	</section>
 
 	<!-- ============ not included ============ -->
-	<section id="not-included">
+	<section class="alt" id="not-included">
 		<div class="wrap">
 			<div class="section-head">
 				<div class="kicker">Not included</div>
@@ -908,8 +1018,8 @@ class InvoicesTests {
 			</div>
 			<ul class="checks" style="margin-top: 0">
 				<li class="card"><strong>Docker Compose</strong><span>fullstack4j starts its development database with Testcontainers. A starter can&rsquo;t ship your <code>compose.yaml</code>, and Spring Boot&rsquo;s generated one starts a single MongoDB node.</span></li>
-				<li class="card"><strong>Spring Boot DevTools</strong><span>A development tool, so yours to add. It works with the Wicket starter out of the box.</span></li>
-				<li class="card"><strong>Spec tests</strong><span>The <a href="https://github.com/danielbartl/fullstack4j-skill">fullstack4j skill</a> ships <code>SpecTraceabilityTests</code>, which matches each slice&rsquo;s requirements to their tests. The spec format belongs to the skill, so the test does too.</span></li>
+				<li class="card"><strong>Spring Boot DevTools</strong><span>A development tool, so yours to add. It works with the Wicket starter and with Shadwick out of the box.</span></li>
+				<li class="card"><strong>Spec tests</strong><span>The <a href="https://github.com/danielbartl/fullstack4j-skill">fullstack4j skill</a> ships <code>SpecTraceabilityTests</code>, which matches each component&rsquo;s requirements to their tests. The spec format belongs to the skill, so the test does too.</span></li>
 			</ul>
 		</div>
 	</section>
