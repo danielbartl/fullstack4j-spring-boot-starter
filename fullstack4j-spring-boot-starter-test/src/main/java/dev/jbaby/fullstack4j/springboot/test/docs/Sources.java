@@ -87,7 +87,7 @@ final class Sources {
 			sources.component(capability.name());
 		}
 		try (Stream<Path> packages = Files.list(base)) {
-			packages.filter(Files::isDirectory).sorted().forEach((dir) -> {
+			packages.filter(Files::isDirectory).filter(Sources::holdsCode).sorted().forEach((dir) -> {
 				Component component = sources.component(dir.getFileName().toString());
 				component.packageDirectory = dir;
 				component.spec = Markdown.parse(javadoc(dir.resolve("package-info.java")));
@@ -113,6 +113,16 @@ final class Sources {
 			}
 		}
 		return sources;
+	}
+
+	/** Whether there is a Java file in or below the directory: {@code git mv} leaves empty ones behind. */
+	private static boolean holdsCode(Path directory) {
+		try (Stream<Path> files = Files.walk(directory)) {
+			return files.anyMatch((file) -> file.toString().endsWith(".java"));
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException(ex);
+		}
 	}
 
 	private Component component(String name) {
