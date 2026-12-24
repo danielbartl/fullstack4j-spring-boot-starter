@@ -50,7 +50,7 @@
 		<!-- The specs are Markdown Javadoc, which Java 23 brought; 25 is the first LTS release with it -->
 		<maven.compiler.release>25</maven.compiler.release>
 
-		<spring-boot.version>4.2.0</spring-boot.version>
+		<spring-boot.version>4.2.1</spring-boot.version>
 		<!-- The Spring Modulith line for Spring Boot 4.2; 2.1.x goes with Boot 4.1 -->
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<!-- Must be the Wicket version of the Wicket Spring Boot Starter below -->
