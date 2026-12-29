@@ -53,7 +53,7 @@ release):
         <dependency>
             <groupId>dev.jbaby</groupId>
             <artifactId>fullstack4j-dependencies</artifactId>
-            <version>0.8.0</version>
+            <version>0.8.1</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -78,6 +78,10 @@ Then add one persistence add-on and, if you like, one UI add-on, also without ve
 Modulith, every Wicket module, the Wicket Spring Boot Starter, wicket-testkit, Taikai, Wicket Oat and Shadwick;
 Spring Boot's parent pins the rest: the BOM leaves Spring Boot's own versions alone, so your application runs with
 those of its Spring Boot release.
+
+*Since 0.8.1.* The BOM of 0.8.0 replaced the versions of Spring Framework, Spring Security, Spring Data, Jackson and
+others with those of Spring Boot 4.2.0. If you imported `spring-boot-dependencies` ahead of it for that reason, you can
+drop that import. An application that doesn't inherit from `spring-boot-starter-parent` now has to have it.
 
 ### Add-ons
 
