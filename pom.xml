@@ -60,7 +60,7 @@
 		<!-- The UI add-ons: an application picks one, or neither -->
 		<wicket-oat.version>0.8.0</wicket-oat.version>
 		<shadwick.version>0.4.0</shadwick.version>
-		<taikai.version>3.1.0</taikai.version>
+		<taikai.version>3.2.1</taikai.version>
 		<!-- Sample data for sketches, screenshots and the development database; test scope only -->
 		<datafaker.version>3.0.0</datafaker.version>
 		<!-- The system document renders the briefs and specs, which are Markdown -->
