@@ -21,6 +21,22 @@
 		add-ons the application declares itself, at the versions fullstack4j-dependencies pins.
 	</description>
 
+	<dependencyManagement>
+		<dependencies>
+			<!-- Manage all org.springframework.boot artifact versions, and those of the libraries
+			     Spring Boot depends on, from the official BOM. The starters are then built and tested
+			     against exactly what a Spring Boot ${spring-boot.version} application runs with. It is
+			     imported in each starter, not in the parent, to keep it out of fullstack4j-dependencies. -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
 		<!-- Wicket on Spring Boot: WicketFilter, @SpringBean, Spring MVC, an embedded Tomcat, and the
 		     fit to Spring Security when the application has it -->

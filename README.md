@@ -76,7 +76,8 @@ release):
 
 Then add one persistence add-on and, if you like, one UI add-on, also without versions. The BOM pins Spring
 Modulith, every Wicket module, the Wicket Spring Boot Starter, wicket-testkit, Taikai, Wicket Oat and Shadwick;
-Spring Boot's parent pins the rest.
+Spring Boot's parent pins the rest: the BOM leaves Spring Boot's own versions alone, so your application runs with
+those of its Spring Boot release.
 
 ### Add-ons
 
@@ -481,8 +482,10 @@ depending on nothing but the starters and their add-ons.
 - `sketch` is a sketch on Shadwick without persistence: an in-memory facade, sample data from the `Faker` bean,
   the toolbar's sign-in, and the system document, written by `verify -Dfullstack4j.docs`.
 - `rule-violations` breaks each rule once and has to fail with exactly those violations.
+- `bom-without-spring-boot` imports the BOM without Spring Boot's parent and has to fail, because the BOM manages none
+  of Spring Boot's versions.
 
-All of them run `ApplicationModules.verify()` and the fullstack4j rules, and fail the build if two Wicket artifacts
+All the others run `ApplicationModules.verify()` and the fullstack4j rules, and fail the build if two Wicket artifacts
 resolve to different versions. To check another Spring Boot 4.2 patch release, run from the root:
 
 ```bash
