@@ -88,16 +88,10 @@
 
 	<dependencyManagement>
 		<dependencies>
-			<!-- Manage all org.springframework.boot artifact versions, and those of the libraries
-			     Spring Boot depends on, from the official BOM. The starters are then built and tested
-			     against exactly what a Spring Boot ${spring-boot.version} application runs with. -->
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-dependencies</artifactId>
-				<version>${spring-boot.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
+			<!-- No spring-boot-dependencies here: fullstack4j-dependencies inherits all of this, and an
+			     application importing it would get this build's Spring Framework, Spring Security, Jackson,
+			     ... instead of those of its own spring-boot-starter-parent. The starters import it. -->
+
 			<!-- Spring Boot does not manage Spring Modulith -->
 			<dependency>
 				<groupId>org.springframework.modulith</groupId>

@@ -27,6 +27,22 @@
 		<skipTests>false</skipTests>
 	</properties>
 
+	<dependencyManagement>
+		<dependencies>
+			<!-- Manage all org.springframework.boot artifact versions, and those of the libraries
+			     Spring Boot depends on, from the official BOM. The starters are then built and tested
+			     against exactly what a Spring Boot ${spring-boot.version} application runs with. It is
+			     imported in each starter, not in the parent, to keep it out of fullstack4j-dependencies. -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<!-- Applications add this module in test scope, so everything below is compile scope here: Maven
 	     only passes compile-scoped dependencies on. The same split as Spring Boot's own
 	     spring-boot-starter-<technology>-test starters. -->
