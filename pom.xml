@@ -66,7 +66,7 @@
 		<!-- The system document renders the briefs and specs, which are Markdown -->
 		<commonmark.version>0.33.0</commonmark.version>
 		<!-- The screenshot add-on: an application adds it to get screenshots in its system document -->
-		<playwright.version>1.66.0</playwright.version>
+		<playwright.version>1.66.1</playwright.version>
 
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
