@@ -37,6 +37,8 @@ import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
+import dev.jbaby.fullstack4j.springboot.test.docs.Entities.Entity;
+import dev.jbaby.fullstack4j.springboot.test.docs.Entities.Relation;
 import dev.jbaby.fullstack4j.springboot.test.docs.Sources.Component;
 import dev.jbaby.fullstack4j.springboot.test.docs.Sources.Group;
 import dev.jbaby.fullstack4j.springboot.test.docs.Sources.Requirement;
@@ -53,6 +55,7 @@ import dev.jbaby.fullstack4j.springboot.test.sketch.ScreenTour;
  * spec in its own: what each component promises, requirement by requirement;</li>
  * <li>the outcome of every test of the run: which requirements are proved;</li>
  * <li>Spring Modulith's model of the application: which components use which, and their events;</li>
+ * <li>the entity classes of each component: what it keeps, and how that belongs together;</li>
  * <li>the {@link ScreenTour}'s screenshots, when the application has the screenshot add-on.</li>
  * </ul>
  * <p>
@@ -99,6 +102,8 @@ public final class SystemDocument {
 
 	private Model model;
 
+	private Entities entities;
+
 	private List<ScreenTour.Screen> screens;
 
 	private SystemDocument(Path project) {
@@ -139,6 +144,7 @@ public final class SystemDocument {
 	public Path write() {
 		this.sources = Sources.of(this.project);
 		this.model = Model.of(this.sources.applicationClass);
+		this.entities = Entities.of(this.sources);
 		this.screens = readScreens();
 		Path directory = this.project.resolve(DIRECTORY);
 		try {
@@ -254,7 +260,7 @@ public final class SystemDocument {
 		}
 		appendSection(html, "Events", component.spec.section("Events"), "h3");
 		appendSection(html, "Calls", component.spec.section("Calls"), "h3");
-		appendSection(html, "Entities", component.spec.section("Entities"), "h3");
+		html.append(entities(component));
 
 		html.append("<h2 id=\"developers\">For developers</h2>");
 		appendSection(html, "Operations", component.spec.section("Operations"), "h3");
@@ -312,6 +318,47 @@ public final class SystemDocument {
 					.map((useCase) -> useCase.name() + (useCase.specified() ? "" : " (planned)")).toList()))
 				.append("</td><td>")
 				.append(names(area.systems()))
+				.append("</td></tr>");
+		}
+		return html.append("</tbody></table></div></details>").toString();
+	}
+
+	// what the spec says about the entities, and the data diagram with the same as a table
+	private String entities(Component component) {
+		String spec = component.spec.section("Entities");
+		List<Entity> entities = this.entities.of(component);
+		if (spec.isBlank() && entities.isEmpty()) {
+			return "";
+		}
+		StringBuilder html = new StringBuilder("<h3 id=\"entities\">Entities</h3>").append(markdown(spec));
+		if (entities.isEmpty()) {
+			return html.toString();
+		}
+		List<Relation> relations = entities.stream().flatMap((entity) -> entity.relations.stream()).toList();
+		boolean counted = relations.stream().anyMatch((relation) -> relation.kind() != Entities.Kind.IS_A);
+		boolean parts = entities.stream().anyMatch((entity) -> entity.part);
+		boolean foreign = relations.stream().anyMatch((relation) -> !relation.to().component.equals(component.name));
+		html.append("<p>Read from the classes.")
+			.append(counted ? " A line joins what belongs together: “many” at an end is any number, “1” at most one."
+					: "")
+			.append(parts ? " A box with round corners is kept as part of the one it is joined to." : "")
+			.append(foreign ? " A dashed box is another component's entity." : "")
+			.append("</p><div class=\"wide\" role=\"region\" aria-label=\"Entities, as a diagram\" tabindex=\"0\">")
+			.append(DataDiagram.svg(entities, (name) -> title(this.sources.components.get(name))))
+			.append("</div><details><summary>The same as a table</summary><div class=\"wide\"><table><thead><tr>"
+					+ "<th scope=\"col\">Entity</th><th scope=\"col\">What it keeps</th>"
+					+ "<th scope=\"col\">Belongs together with</th></tr></thead><tbody>");
+		for (Entity entity : entities) {
+			html.append("<tr><th scope=\"row\">").append(escape(entity.name)).append("<br><code>")
+				.append(escape(entity.className()))
+				.append("</code></th><td>")
+				.append(names(entity.attributes.stream().map(Object::toString).toList()))
+				.append("</td><td>")
+				.append(entity.relations.isEmpty() ? "—" : entity.relations.stream()
+					.map((relation) -> relation.text(escape(relation.to().name)
+							+ (relation.to().component.equals(component.name) ? ""
+									: " from " + links(Set.of(relation.to().component)))))
+					.collect(Collectors.joining("<br>")))
 				.append("</td></tr>");
 		}
 		return html.append("</tbody></table></div></details>").toString();

@@ -47,7 +47,8 @@ final class Style {
 			h2 { margin-top: 2.5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
 			h3 { margin-top: 1.75rem; }
 			a { color: var(--accent); }
-			code { font-size: .9em; background: var(--soft); padding: .1em .3em; border-radius: .3em; }
+			code { font-size: .9em; background: var(--soft); padding: .1em .3em; border-radius: .3em;
+			  overflow-wrap: anywhere; }
 			.lead { font-size: 1.15rem; color: var(--muted); max-width: 50rem; }
 			.note { color: var(--muted); font-style: italic; }
 			.summary { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -95,6 +96,19 @@ final class Style {
 			svg.diagram text.small { font-size: 13px; font-weight: 500; }
 			svg.diagram.use-cases a text { fill: var(--accent); }
 			svg.diagram.use-cases a:hover text { text-decoration: underline; }
+			svg.diagram.data { display: block; max-width: none; }
+			svg.diagram.data .node.other { stroke-dasharray: 4 3; }
+			svg.diagram .part .node { fill: var(--paper); }
+			svg.diagram .rule { stroke: var(--line); stroke-width: 1; }
+			svg.diagram text.field, svg.diagram text.kind, svg.diagram text.count, svg.diagram text.role {
+			  font-size: 13px; font-weight: 400; }
+			svg.diagram text.field { text-anchor: start; }
+			svg.diagram text.kind { text-anchor: end; fill: var(--muted); }
+			svg.diagram text.more { fill: var(--muted); font-style: italic; }
+			svg.diagram text.count { text-anchor: start; fill: var(--muted); }
+			svg.diagram text.count, svg.diagram text.role { paint-order: stroke; stroke: var(--paper); stroke-width: 5; }
+			svg.diagram.data a text:first-of-type { fill: var(--accent); }
+			svg.diagram.data a:hover text:first-of-type { text-decoration: underline; }
 			.wide { overflow-x: auto; margin: 1rem 0; }
 			table.matrix td { text-align: center; }
 			table.matrix td.yes { color: var(--built); font-weight: 700; }

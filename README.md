@@ -404,12 +404,13 @@ architecture. It is built from what the project already holds:
 - the tests of the run: a requirement is proved when a test whose display name starts with its id passes, in the
   component's package;
 - Spring Modulith's model: which components use which, and their events;
+- the compiled JPA entities and MongoDB documents: what each component keeps (since 0.8.2);
 - the screenshots, when the application has the screenshot add-on.
 
 | Page | Shows |
 |---|---|
 | `index.html` | The mission, the capabilities with their status (planned, sketched, no spec, specified, built), what is around them (such as the shared layout), who does what as a use case diagram (since 0.8.2), how the components depend on each other, the actors and the glossary |
-| One per component | What it does (screens, requirements, each proved, failing or not tested), how it fits (uses, used by, events, entities), and for developers (operations, classes, the briefs) |
+| One per component | What it does (screens, requirements, each proved, failing or not tested), how it fits (uses, used by, events, and its entities as a data diagram, since 0.8.2), and for developers (operations, classes, the briefs) |
 | `architecture.html` | The stack, interactions, invariants, decisions, a dependency matrix, who may open which page, and the rules |
 | `gaps.html` | Planned capabilities, sketches without a spec, code without a spec, requirements without a passing test, the briefs' open issues |
 
@@ -417,6 +418,11 @@ A capability is *planned* until it has code. One that has only its place in the 
 show, stays planned when the `>` line of its `package-info.java` starts with `Planned:`; a sketch's starts with
 `Sketch:`. A component that holds only a boundary exposed as `@NamedInterface("layout")`, the page layout the others
 share, is marked *layout*: it needs no spec and is no gap.
+
+The data diagram shows what the code states: associations, embedded parts and superclasses, and another entity's id.
+An id is recognized by its own type, such as `OrderId`, or by its field's name: `orderId` is the id of `Order` or
+`OrderEntity`, in the same or another component, when it has the type of that entity's id. A field named otherwise,
+such as `createdBy`, stays a plain field, as nothing in the code says what it points to.
 
 Before the implementation, the document shows each capability from its brief and its sketch's screenshots;
 afterwards, it is a snapshot of the application. It needs nothing but the test starter: the listener that writes it
