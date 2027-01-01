@@ -32,7 +32,7 @@ import dev.jbaby.fullstack4j.springboot.test.docs.Sources.Markdown;
 /**
  * Who does what: the actors, the capabilities each of them uses, what a capability offers, and the
  * external systems it relies on. It says what the briefs state and guesses nothing: a brief names
- * the actors of a capability, not of each of its use cases, so that is what an actor is linked to.
+ * the actors of a capability, and those of a use case only where its step begins with them.
  *
  * @author Daniel Bartl
  */
