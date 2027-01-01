@@ -247,6 +247,62 @@ class SystemDocumentTest {
 	}
 
 	@Test
+	void givenStepsThatSayWhoDoesThem_whenTheDocumentIsWritten_thenEachUseCaseNamesThoseWhoDoIt() throws IOException {
+		// given one step for everybody, and a program the step names by its short name
+		systemActors("a customer — orders widgets", "a clerk — runs the shop");
+		brief("ordering", """
+				## Actors
+				- primary: a customer
+				- primary: a clerk
+				- primary: another program that reads the orders
+
+				## Main scenario
+				1. `place-order` — the customer orders a widget from the clerk.
+				2. `list-my-orders` — the customer asks for theirs; `list-all-orders` — a signed-in clerk asks for all.
+				3. `cancel-order` — the buyer, the customer or a clerk cancels it,
+				   and the system tells the customer.
+				4. `export-orders` — another program asks for them.
+				5. `propose-order` — when a customer or clerk describes a widget, the system drafts an order.
+				6. `show-order` — a customer, a clerk or another program opens one.
+				""");
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains(">Customer</tspan></text>", ">Another program</tspan></text>",
+				"<td>Place order (Customer), ",
+				"List my orders (planned; Customer), List all orders (planned; Clerk), "
+						+ "Cancel order (planned; Buyer, Customer, Clerk), Export orders (planned; Another program), "
+						+ "Propose order (planned; Customer, Clerk), Show order (planned)</td>",
+				"Under a use case stand those who do it, where the brief names only some of them.");
+	}
+
+	@Test
+	void givenStepsThatDontSayClearlyWhoDoesThem_whenTheDocumentIsWritten_thenNobodyIsNamed() throws IOException {
+		// given
+		systemActors("a customer — orders widgets", "a clerk — runs the shop");
+		brief("ordering", """
+				## Actors
+				- primary: a customer
+				- primary: a clerk
+
+				## Main scenario
+				1. `place-order` — the person orders a widget for a customer.
+				2. `cancel-order` — the customer or the buyer cancels it.
+				3. `ship-order` — the system, once a clerk is there, ships it.
+				""");
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index))
+			.contains("<td>Place order, Cancel order (planned), Ship order (planned)</td>")
+			.doesNotContain("Under a use case stand");
+	}
+
+	@Test
 	void givenACapabilityWithoutABrief_whenTheDocumentIsWritten_thenItsActorComesFromTheSystemBrief()
 			throws IOException {
 		// given billing, which "a customer gets", and ordering, whose brief names no operation

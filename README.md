@@ -419,6 +419,10 @@ show, stays planned when the `>` line of its `package-info.java` starts with `Pl
 `Sketch:`. A component that holds only a boundary exposed as `@NamedInterface("layout")`, the page layout the others
 share, is marked *layout*: it needs no spec and is no gap.
 
+The use case diagram takes who does a use case from the brief's step that names it, when the step begins with them:
+``1. `list-all-tickets` — the administrator asks for every ticket``. Names stand in a use case only if they are not all
+of the capability's actors.
+
 The data diagram shows what the code states: associations, embedded parts and superclasses, and another entity's id.
 An id is recognized by its own type, such as `OrderId`, or by its field's name: `orderId` is the id of `Order` or
 `OrderEntity`, in the same or another component, when it has the type of that entity's id. A field named otherwise,

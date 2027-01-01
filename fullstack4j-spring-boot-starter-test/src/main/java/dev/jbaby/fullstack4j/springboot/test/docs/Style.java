@@ -94,6 +94,7 @@ final class Style {
 			svg.diagram .case { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
 			svg.diagram .case.planned { stroke-dasharray: 4 3; }
 			svg.diagram text.small { font-size: 13px; font-weight: 500; }
+			svg.diagram text.by { font-size: 12px; font-weight: 400; fill: var(--muted); }
 			svg.diagram.use-cases a text { fill: var(--accent); }
 			svg.diagram.use-cases a:hover text { text-decoration: underline; }
 			svg.diagram.data { display: block; max-width: none; }
