@@ -180,6 +180,7 @@ public final class SystemDocument {
 		if (!others.isEmpty()) {
 			html.append("<h3>Around the capabilities</h3>").append(table("Component", others));
 		}
+		html.append(whoDoesWhat(UseCases.of(this.sources, capabilities()), "h2"));
 		if (this.model != null) {
 			html.append("<h2 id=\"components\">How the components depend on each other</h2>")
 				.append("<p>An arrow points from a component to one it uses. Components lower down are used by "
@@ -202,6 +203,7 @@ public final class SystemDocument {
 		html.append("<p class=\"lead\">").append(inline(purpose(component))).append("</p>");
 
 		html.append("<h2 id=\"what\">What it does</h2>");
+		html.append(whoDoesWhat(UseCases.of(this.sources, capabilities()).of(component), "h3"));
 		html.append(screensOf(component.name, "h3"));
 		List<Group> groups = component.requirements();
 		if (groups.isEmpty()) {
@@ -283,6 +285,40 @@ public final class SystemDocument {
 			}
 		}
 		return html.toString();
+	}
+
+	// the use case diagram, and the same as a table; nothing without actors, as the briefs name none
+	private String whoDoesWhat(UseCases useCases, String level) {
+		if (useCases.actors().isEmpty()) {
+			return "";
+		}
+		boolean planned = useCases.areas().stream().flatMap((area) -> area.useCases().stream())
+			.anyMatch((useCase) -> !useCase.specified());
+		StringBuilder html = new StringBuilder("<" + level + " id=\"use-cases\">Who does what</" + level + ">");
+		html.append("<p>A line leads from an actor to what they use")
+			.append(useCases.systems().isEmpty() ? "" : ", and on to the external systems it relies on")
+			.append(".")
+			.append(planned ? " What has a dashed outline is in a brief, but not in a spec yet." : "")
+			.append("</p><div class=\"wide\" role=\"region\" aria-label=\"Who does what, as a diagram\" tabindex=\"0\">")
+			.append(UseCaseDiagram.svg(useCases, this::title, this::status))
+			.append("</div><details><summary>The same as a table</summary><div class=\"wide\"><table><thead><tr>"
+					+ "<th scope=\"col\">Capability</th><th scope=\"col\">Used by</th>"
+					+ "<th scope=\"col\">What it offers</th><th scope=\"col\">Relies on</th></tr></thead><tbody>");
+		for (UseCases.Area area : useCases.areas()) {
+			html.append("<tr><th scope=\"row\">").append(link(area.component())).append("</th><td>")
+				.append(names(area.actors()))
+				.append("</td><td>")
+				.append(names(area.useCases().stream()
+					.map((useCase) -> useCase.name() + (useCase.specified() ? "" : " (planned)")).toList()))
+				.append("</td><td>")
+				.append(names(area.systems()))
+				.append("</td></tr>");
+		}
+		return html.append("</tbody></table></div></details>").toString();
+	}
+
+	private static String names(Collection<String> names) {
+		return names.isEmpty() ? "—" : escape(String.join(", ", names));
 	}
 
 	private String noRequirements(Component component) {
@@ -489,7 +525,7 @@ public final class SystemDocument {
 	}
 
 	private String table(String kind, List<Component> components) {
-		StringBuilder html = new StringBuilder("<table class=\"capabilities\"><thead><tr><th scope=\"col\">")
+		StringBuilder html = new StringBuilder("<div class=\"wide\"><table class=\"capabilities\"><thead><tr><th scope=\"col\">")
 			.append(kind)
 			.append("</th><th scope=\"col\">What it does</th><th scope=\"col\">Status</th>"
 					+ "<th scope=\"col\">Requirements</th></tr></thead><tbody>");
@@ -505,7 +541,7 @@ public final class SystemDocument {
 				.append(progress.total() == 0 ? "—" : progress.proved() + " of " + progress.total() + " proved")
 				.append("</td></tr>");
 		}
-		return html.append("</tbody></table>").toString();
+		return html.append("</tbody></table></div>").toString();
 	}
 
 	// ---- statuses
