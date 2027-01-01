@@ -53,7 +53,7 @@ release):
         <dependency>
             <groupId>dev.jbaby</groupId>
             <artifactId>fullstack4j-dependencies</artifactId>
-            <version>0.8.1</version>
+            <version>0.8.2</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -468,7 +468,7 @@ left out.
 
 | Starter | Spring Boot | Spring Modulith | Apache Wicket | Wicket Spring Boot Starter | Wicket Oat | Shadwick | Taikai | Java |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`0.8.x`** (Current) | `4.2.x` | `2.2.x` | `11.1.x` | `0.4.x` | `0.8.x` (add-on) | `0.4.x` (add-on) | `3.1.x` | 25 or later |
+| **`0.8.x`** (Current) | `4.2.x` | `2.2.x` | `11.1.x` | `0.4.x` | `0.8.x`, since 0.8.2 `0.9.x` (add-on) | `0.4.x` (add-on) | `3.1.x`, since 0.8.2 `3.2.x` | 25 or later |
 | `0.7.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.3.x` | `0.6.x` | – | `2.0.x` | 17 to 25 |
 | `0.6.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.6.x` | – | `2.0.x` | 17 to 25 |
 | `0.5.x` | `4.1.x` | `2.1.x` | `10.11.x` | `0.2.x` | `0.5.x` | – | `2.0.x` | 17 to 25 |
@@ -503,7 +503,7 @@ All the others run `ApplicationModules.verify()` and the fullstack4j rules, and 
 resolve to different versions. To check another Spring Boot 4.2 patch release, run from the root:
 
 ```bash
-mvn verify -Dspring-boot.version=4.2.0
+mvn verify -Dspring-boot.version=4.2.1
 ```
 
 ---
