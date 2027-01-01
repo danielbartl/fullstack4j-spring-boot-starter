@@ -408,7 +408,7 @@ architecture. It is built from what the project already holds:
 
 | Page | Shows |
 |---|---|
-| `index.html` | The mission, the capabilities with their status (planned, sketched, no spec, specified, built), what is around them (such as the shared layout), how the components depend on each other, the actors and the glossary |
+| `index.html` | The mission, the capabilities with their status (planned, sketched, no spec, specified, built), what is around them (such as the shared layout), who does what as a use case diagram (since 0.8.2), how the components depend on each other, the actors and the glossary |
 | One per component | What it does (screens, requirements, each proved, failing or not tested), how it fits (uses, used by, events, entities), and for developers (operations, classes, the briefs) |
 | `architecture.html` | The stack, interactions, invariants, decisions, a dependency matrix, who may open which page, and the rules |
 | `gaps.html` | Planned capabilities, sketches without a spec, code without a spec, requirements without a passing test, the briefs' open issues |

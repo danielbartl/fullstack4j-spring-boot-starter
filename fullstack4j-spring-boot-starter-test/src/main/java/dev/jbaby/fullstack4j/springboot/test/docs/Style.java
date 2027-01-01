@@ -25,11 +25,12 @@ final class Style {
 
 	static final String CSS = """
 			:root { --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --accent: #0969da;
-			  --planned: #8c959f; --sketched: #9a6700; --specified: #0969da; --built: #1a7f37; --failing: #cf222e;
+			  --paper: #ffffff; --planned: #8c959f; --sketched: #9a6700; --specified: #0969da; --built: #1a7f37; --failing: #cf222e;
 			  color-scheme: light dark; }
 			@media (prefers-color-scheme: dark) {
-			  :root { --ink: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #151b23; --accent: #4493f8; }
-			  body { background: #0d1117; }
+			  :root { --ink: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #151b23; --accent: #4493f8;
+			    --paper: #0d1117; }
+			  body { background: var(--paper); }
 			}
 			* { box-sizing: border-box; }
 			body { margin: 0; color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -87,6 +88,14 @@ final class Style {
 			svg.diagram .node.built { stroke: var(--built); }
 			svg.diagram text { fill: var(--ink); font: 600 14px system-ui, sans-serif; text-anchor: middle; }
 			svg.diagram a:hover .node { stroke-width: 3; }
+			svg.diagram.use-cases { display: block; max-width: none; }
+			svg.diagram .figure { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+			svg.diagram .case { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+			svg.diagram .case.planned { stroke-dasharray: 4 3; }
+			svg.diagram text.small { font-size: 13px; font-weight: 500; }
+			svg.diagram.use-cases a text { fill: var(--accent); }
+			svg.diagram.use-cases a:hover text { text-decoration: underline; }
+			.wide { overflow-x: auto; margin: 1rem 0; }
 			table.matrix td { text-align: center; }
 			table.matrix td.yes { color: var(--built); font-weight: 700; }
 			table.matrix td.no { color: var(--muted); font-size: .85rem; }

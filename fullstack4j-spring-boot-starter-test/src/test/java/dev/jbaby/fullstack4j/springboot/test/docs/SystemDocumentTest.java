@@ -202,6 +202,120 @@ class SystemDocumentTest {
 		assertThat(codeWithoutASpec()).doesNotContain("billing.html");
 	}
 
+	@Test
+	void givenABriefWithItsActorAndOperations_whenTheDocumentIsWritten_thenTheOverviewShowsWhoDoesWhat()
+			throws IOException {
+		// given a brief whose second operation isn't in the spec yet
+		brief("ordering", """
+				## Actors
+				- primary: a customer
+				- supporting: `billing` — capability; the invoice
+				- supporting: the parcel service — external; picks the order up
+
+				## Main scenario
+				1. `place-order` — the customer orders a widget.
+				2. The system hands it over, then `track-order` — the customer asks where it is.
+				""");
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains(">Who does what</h2>", "<title>Customer uses Ordering</title>",
+				"<title>Ordering relies on Parcel service</title>", ">Place order</tspan>",
+				"<td>Customer</td><td>Place order, Track order (planned)</td><td>Parcel service</td>");
+	}
+
+	@Test
+	void givenABriefThatNamesSeveralActorsAtOnce_whenTheDocumentIsWritten_thenEachIsTheSystemBriefsActor()
+			throws IOException {
+		// given
+		systemActors("a customer — orders widgets", "a user — looks around", "a power user — orders many");
+		brief("ordering", """
+				## Actors
+				- primary: a signed-in customer or power user
+				- primary: another program that reads the orders; which one is not known
+				""");
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index))
+			.contains("<td>Customer, Power user, Another program that reads the orders</td>")
+			.doesNotContain("User uses Ordering", "Signed-in");
+	}
+
+	@Test
+	void givenACapabilityWithoutABrief_whenTheDocumentIsWritten_thenItsActorComesFromTheSystemBrief()
+			throws IOException {
+		// given billing, which "a customer gets", and ordering, whose brief names no operation
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains("<title>Customer uses Billing</title>",
+				"Ordering</a></th><td>Customer</td><td>Place order</td><td>—</td>");
+	}
+
+	@Test
+	void givenAnExternalSystemInTheInteractions_whenTheDocumentIsWritten_thenTheCapabilityReliesOnIt()
+			throws IOException {
+		// given
+		systemActors("a customer — orders widgets");
+		Path brief = this.project.resolve("docs/briefs/system-brief.md");
+		Files.writeString(brief, Files.readString(brief)
+			.replace("## Capabilities", "- external: a mail server — sends the invoices\n\n## Capabilities")
+			.replace("## Interactions\n", "## Interactions\n- `billing` relies on the mail server for the invoices\n"));
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(page("billing")).contains(">Who does what</h3>", "<title>Billing relies on Mail server</title>");
+		assertThat(page("ordering")).contains(">Who does what</h3>").doesNotContain("Mail server");
+	}
+
+	@Test
+	void givenAComponentThatNoActorUses_whenTheDocumentIsWritten_thenItsPageHasNoUseCases() throws IOException {
+		// given shell, which is no capability
+
+		// when
+		SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(page("shell")).doesNotContain("Who does what");
+	}
+
+	@Test
+	void givenNoBriefs_whenTheDocumentIsWritten_thenThereAreNoUseCases() throws IOException {
+		// given
+		Files.delete(this.project.resolve("docs/briefs/system-brief.md"));
+		Files.delete(this.project.resolve("docs/briefs/ordering-brief.md"));
+
+		// when
+		Path index = SystemDocument.of(this.project).write();
+
+		// then
+		assertThat(Files.readString(index)).contains("ordering.html").doesNotContain("Who does what");
+	}
+
+	private void brief(String component, String text) throws IOException {
+		Files.writeString(this.project.resolve("docs/briefs/" + component + "-brief.md"),
+				"# " + component + " — use case\n\n" + text);
+	}
+
+	private void systemActors(String... actors) throws IOException {
+		Path brief = this.project.resolve("docs/briefs/system-brief.md");
+		Files.writeString(brief, Files.readString(brief)
+			.replace("- primary: a customer — orders widgets\n", "- primary: " + String.join("\n- primary: ", actors) + "\n"));
+	}
+
+	private String page(String component) throws IOException {
+		return Files.readString(this.project.resolve(SystemDocument.DIRECTORY).resolve(component + ".html"));
+	}
+
 	private void exposeShellAsTheLayout() throws IOException {
 		Path boundary = this.project.resolve("src/main/java/com/acme/shop/shell/boundary/package-info.java");
 		Files.createDirectories(boundary.getParent());
