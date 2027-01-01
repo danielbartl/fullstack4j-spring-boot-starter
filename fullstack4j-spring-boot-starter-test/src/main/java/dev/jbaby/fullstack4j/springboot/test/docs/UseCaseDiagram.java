@@ -65,6 +65,9 @@ final class UseCaseDiagram {
 
 	private static final int CASE_CHARACTERS = 28;
 
+	/** And of the smaller text that says who does it. */
+	private static final int ACTOR_CHARACTERS = 33;
+
 	private UseCaseDiagram() {
 	}
 
@@ -143,16 +146,20 @@ final class UseCaseDiagram {
 			.append(SystemDocument.escape(area.component().name)).append(".html\">");
 		text(svg, "", List.of(title), x + AREA_WIDTH / 2, top + 23);
 		svg.append("</a>");
+		int height = caseHeight(area);
 		for (int i = 0; i < area.useCases().size(); i++) {
 			UseCase useCase = area.useCases().get(i);
 			int caseX = x + PADDING + (i % 2) * (CASE_WIDTH + PADDING);
-			int caseY = top + TITLE + (i / 2) * (CASE_HEIGHT + PADDING / 2);
+			int caseY = top + TITLE + (i / 2) * (height + PADDING / 2);
 			svg.append("<rect class=\"case").append(useCase.specified() ? "" : " planned").append("\" x=\"")
 				.append(caseX).append("\" y=\"").append(caseY).append("\" width=\"").append(CASE_WIDTH)
-				.append("\" height=\"").append(CASE_HEIGHT).append("\" rx=\"").append(CASE_HEIGHT / 2).append("\"/>");
+				.append("\" height=\"").append(height).append("\" rx=\"").append(CASE_HEIGHT / 2).append("\"/>");
 			List<String> lines = wrap(useCase.name(), CASE_CHARACTERS);
-			text(svg, "small", lines, caseX + CASE_WIDTH / 2,
-					caseY + CASE_HEIGHT / 2 + 5 - (lines.size() - 1) * LINE / 2);
+			int baseline = caseY + height / 2 + 5 - (lines(useCase) - 1) * LINE / 2;
+			text(svg, "small", lines, caseX + CASE_WIDTH / 2, baseline);
+			if (!useCase.actors().isEmpty()) {
+				text(svg, "by", by(useCase), caseX + CASE_WIDTH / 2, baseline + lines.size() * LINE);
+			}
 		}
 	}
 
@@ -166,9 +173,23 @@ final class UseCaseDiagram {
 		svg.append("</text>");
 	}
 
+	private static List<String> by(UseCase useCase) {
+		return wrap(String.join(", ", useCase.actors()), ACTOR_CHARACTERS);
+	}
+
+	private static int lines(UseCase useCase) {
+		return wrap(useCase.name(), CASE_CHARACTERS).size() + (useCase.actors().isEmpty() ? 0 : by(useCase).size());
+	}
+
+	/** The same for all of an area, so that its rows stay even. */
+	private static int caseHeight(Area area) {
+		return Math.max(CASE_HEIGHT,
+				area.useCases().stream().mapToInt((useCase) -> lines(useCase) * LINE + 8).max().orElse(0));
+	}
+
 	private static int height(Area area) {
 		int rows = (area.useCases().size() + 1) / 2;
-		return (rows == 0) ? TITLE + 4 : TITLE + rows * CASE_HEIGHT + (rows - 1) * PADDING / 2 + PADDING;
+		return (rows == 0) ? TITLE + 4 : TITLE + rows * caseHeight(area) + (rows - 1) * PADDING / 2 + PADDING;
 	}
 
 	private static int block(String name, int above) {

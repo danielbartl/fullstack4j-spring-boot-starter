@@ -17,8 +17,9 @@ from the [AI Unified Process](https://unifiedprocess.ai), which keeps a use case
 
 - **D1, use cases: who does what.** The actors on one side, what they can do on the other, grouped by capability.
   It is drawn from the briefs in `docs/briefs` and, once a component has one, its spec. The start page shows the
-  whole system, a component's page its own part. A line leads from an actor to a capability, not to each use case:
-  the briefs name the actors of a capability, and the document doesn't guess more than they say.
+  whole system, a component's page its own part. A line leads from an actor to a capability, as a line to each use
+  case would be a tangle. A use case that a brief's step gives to only some of them ("the administrator asks for
+  every ticket") has their names in it; where a step doesn't say clearly who does it, none stand there.
 - **D2, data: what belongs to what.** The entities of each component and how they relate, inside the component and
   by id across components. Each component's page shows its own, drawn from the compiled entity classes: only the code
   knows the relations reliably. What the spec says under *Entities* stands above it, and is all there is before

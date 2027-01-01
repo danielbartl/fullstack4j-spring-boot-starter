@@ -55,6 +55,15 @@ final class UseCases {
 
 	private static final Pattern NAME = Pattern.compile("`([a-z0-9]+(?:-[a-z0-9]+)+)`");
 
+	// what may stand before who does a step: "when a resident describes a problem"
+	private static final Pattern OPENING = Pattern.compile("^(?:when|once|if)\\s+", Pattern.CASE_INSENSITIVE);
+
+	private static final Pattern SEPARATOR = Pattern.compile("^(?:,\\s*(?:(?:and|or)\\s+)?|\\s+(?:and|or)\\s+)");
+
+	// "the raiser" in "the raiser or an administrator": somebody who is no actor of the briefs
+	private static final Pattern ROLE = Pattern.compile("^(?:an?|the)\\s+([\\w-]+)(?=,|\\s+(?:and|or)\\s)",
+			Pattern.CASE_INSENSITIVE);
+
 	private final List<Area> areas;
 
 	private UseCases(List<Area> areas) {
@@ -90,7 +99,7 @@ final class UseCases {
 			sources.systemBrief.section("Interactions").lines()
 				.filter((line) -> line.contains("`" + component.name + "` relies on"))
 				.forEach((line) -> reliesOn.addAll(systems.in(line)));
-			areas.add(new Area(component, useCases(component), uses, reliesOn));
+			areas.add(new Area(component, useCases(component, actors, uses), uses, reliesOn));
 		}
 		return new UseCases(areas);
 	}
@@ -99,17 +108,65 @@ final class UseCases {
 	 * What a brief lets its actors do, each planned until the spec names it too. Operations only the spec names
 	 * are left out, as they are mostly there for other components; without a brief, they are all there is.
 	 */
-	private static List<UseCase> useCases(Component component) {
+	private static List<UseCase> useCases(Component component, Names actors, Set<String> everybody) {
 		Set<String> specified = names(OPERATION, component.spec.section("Operations"));
 		Set<String> briefed = new LinkedHashSet<>();
+		Map<String, Set<String>> by = new LinkedHashMap<>();
 		for (Markdown brief : component.briefs.values()) {
-			briefed.addAll(names(STEP, brief.section("Main scenario")));
+			String scenario = brief.section("Main scenario");
+			Matcher step = STEP.matcher(scenario);
+			while (step.find()) {
+				briefed.add(step.group(1));
+				by.computeIfAbsent(step.group(1), (name) -> new LinkedHashSet<>())
+					.addAll(whoDoes(scenario.substring(step.end()).strip().replaceAll("\\s+", " "), actors));
+			}
 			brief.section("Capability").lines().filter((line) -> line.strip().startsWith("- operations:"))
 				.forEach((line) -> briefed.addAll(names(NAME, line)));
 		}
 		return (briefed.isEmpty() ? specified : briefed).stream()
-			.map((name) -> new UseCase(words(name), specified.contains(name)))
+			.map((name) -> {
+				Set<String> names = by.getOrDefault(name, Set.of());
+				return new UseCase(words(name), specified.contains(name),
+						names.equals(everybody) ? List.of() : names.stream().map(UseCases::shortName).toList());
+			})
 			.toList();
+	}
+
+	/**
+	 * Who a step begins with: "the raiser or an administrator comments on the ticket". Nobody, when it begins
+	 * with the system or with somebody the briefs don't introduce, as then only a reader knows who is meant.
+	 */
+	private static Set<String> whoDoes(String step, Names actors) {
+		Set<String> names = new LinkedHashSet<>();
+		String rest = OPENING.matcher(step).replaceFirst("");
+		while (true) {
+			Names.Found actor = actors.startOf(rest);
+			if (actor != null) {
+				names.add(actor.name());
+				rest = rest.substring(actor.end());
+			}
+			else {
+				Matcher role = ROLE.matcher(rest);
+				if (role.find() && !role.group(1).equalsIgnoreCase("system")) {
+					names.add(capitalized(role.group(1)));
+					rest = rest.substring(role.end());
+				}
+				else {
+					// "a customer, in a hurry, orders" names them all; "a customer or the buyer orders" doesn't
+					return ARTICLE.matcher(rest).find() ? Set.of() : names;
+				}
+			}
+			Matcher separator = SEPARATOR.matcher(rest);
+			if (!separator.find()) {
+				return names;
+			}
+			rest = rest.substring(separator.end());
+		}
+	}
+
+	/** "Another program" for "Another program that reads the list". */
+	private static String shortName(String actor) {
+		return actor.split("\\s+(?:that|who|which)\\s")[0];
 	}
 
 	private static Set<String> names(Pattern pattern, String text) {
@@ -175,8 +232,24 @@ final class UseCases {
 
 	/**
 	 * Something a capability offers, and whether its spec says so already.
+	 *
+	 * @param actors who does it, when the brief says so and it is not everybody who uses the capability
 	 */
-	record UseCase(String name, boolean specified) {
+	record UseCase(String name, boolean specified, List<String> actors) {
+
+		/** With what else there is to say, such as "List all tickets (planned; Administrator)". */
+		@Override
+		public String toString() {
+			List<String> details = new ArrayList<>();
+			if (!this.specified) {
+				details.add("planned");
+			}
+			if (!this.actors.isEmpty()) {
+				details.add(String.join(", ", this.actors));
+			}
+			return this.name + (details.isEmpty() ? "" : " (" + String.join("; ", details) + ")");
+		}
+
 	}
 
 	private record Entry(String kind, String name, String detail) {
@@ -199,6 +272,25 @@ final class UseCases {
 		Collection<String> resolve(String text) {
 			Collection<String> known = in(text);
 			return known.isEmpty() ? List.of(add(text)) : known;
+		}
+
+		/** The known name the text starts with, after an article and at most one word, as in "a signed-in clerk". */
+		Found startOf(String text) {
+			for (Map.Entry<String, String> label : this.labels.entrySet().stream()
+				.sorted(Comparator.comparingInt((Map.Entry<String, String> entry) -> entry.getKey().length()).reversed())
+				.toList()) {
+				String names = Pattern.quote(label.getKey()) + "|" + Pattern.quote(shortName(label.getKey()));
+				Matcher matcher = Pattern
+					.compile("^(?:(?:an?|the)\\s+)?(?:[\\w-]+\\s+)?(?:" + names + ")s?(?![\\w-])", Pattern.CASE_INSENSITIVE)
+					.matcher(text);
+				if (matcher.find()) {
+					return new Found(label.getValue(), matcher.end());
+				}
+			}
+			return null;
+		}
+
+		record Found(String name, int end) {
 		}
 
 		/** The known names the text mentions, in the order they were introduced. */

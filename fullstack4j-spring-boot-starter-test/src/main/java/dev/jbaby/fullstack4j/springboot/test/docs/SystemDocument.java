@@ -304,6 +304,9 @@ public final class SystemDocument {
 		html.append("<p>A line leads from an actor to what they use")
 			.append(useCases.systems().isEmpty() ? "" : ", and on to the external systems it relies on")
 			.append(".")
+			.append(useCases.areas().stream().flatMap((area) -> area.useCases().stream())
+				.allMatch((useCase) -> useCase.actors().isEmpty()) ? ""
+						: " Under a use case stand those who do it, where the brief names only some of them.")
 			.append(planned ? " What has a dashed outline is in a brief, but not in a spec yet." : "")
 			.append("</p><div class=\"wide\" role=\"region\" aria-label=\"Who does what, as a diagram\" tabindex=\"0\">")
 			.append(UseCaseDiagram.svg(useCases, this::title, this::status))
@@ -314,8 +317,7 @@ public final class SystemDocument {
 			html.append("<tr><th scope=\"row\">").append(link(area.component())).append("</th><td>")
 				.append(names(area.actors()))
 				.append("</td><td>")
-				.append(names(area.useCases().stream()
-					.map((useCase) -> useCase.name() + (useCase.specified() ? "" : " (planned)")).toList()))
+				.append(names(area.useCases().stream().map(Object::toString).toList()))
 				.append("</td><td>")
 				.append(names(area.systems()))
 				.append("</td></tr>");
